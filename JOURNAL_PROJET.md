@@ -120,7 +120,7 @@ Ce fichier résume tout ce qui a été fait, appris et décidé sur le projet : 
 
 ## 7. Prochaines étapes (par ordre d'intérêt)
 
-1. **Récupérer `convnext_reg_best_model.pth`** et le mettre dans `models/`.
+1. **Récupérer `convnext_reg_best_model.pth`** : **perdu**. Le run `convnext_reg` (notebook `ucvision-ai`) n'a pas enregistré son Output (dossiers « empty »). Seuls ses logs ont été récupérés, dans `results/convnext_reg_kaggle.log` et `results/convnext_reg_history.csv`. Pour avoir à nouveau ce modèle, il faut le **ré-entraîner** (même commande, seed 42, ~25 min) dans un **Commit** qui se termine par la cellule de copie vers `/kaggle/working` (voir `notebooks/kaggle_train.ipynb`).
 2. **Entraîner 2 graines de plus de ConvNeXt régularisé** (`--seed 1 --name convnext_reg_s1`, `--seed 2 --name convnext_reg_s2`), puis l'ensemble 3 DenseNet + 3 ConvNeXt, évaluable sur CPU.
 3. **Ajouter `--split val` à `evaluate_ordinal.py`** pour choisir l'ensemble sur la validation, puis faire une seule évaluation finale sur le test.
 4. **Tester EfficientNetV2-S régularisé,** une 3e famille pour la diversité.

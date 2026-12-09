@@ -1,0 +1,147 @@
+
+===================================
+UC-VISION AI - EXPERIENCE 6 : ORDINAL
+===================================
+Device : cpu
+Images Train / Val : 7549 / 2025
+Class weights : [0.678 0.967 1.51  1.779]
+  step 0/471 loss 6.0804
+  step 100/471 loss 3.7817
+  step 200/471 loss 1.8475
+  step 300/471 loss 1.4191
+  step 400/471 loss 1.5945
+
+Epoch 1/12  loss 2.3333  acc 0.7452  bal_acc 0.6369  F1 0.6558  QWK 0.8157  F1(thr) 0.6781 [0.3, 1.35, 2.15]  32.2 min
+[[997  70   2   0]
+ [216 297  44   4]
+ [ 20  60 135  31]
+ [  3   6  60  80]]
+Meilleur modèle sauvegardé !
+  step 0/471 loss 2.1538
+  step 100/471 loss 0.9335
+  step 200/471 loss 1.8360
+  step 300/471 loss 1.5068
+  step 400/471 loss 1.7416
+
+Epoch 2/12  loss 1.6476  acc 0.7615  bal_acc 0.6580  F1 0.6719  QWK 0.8403  F1(thr) 0.6960 [0.5, 1.35, 2.1]  33.2 min
+[[942 126   1   0]
+ [130 371  60   0]
+ [  4  62 169  11]
+ [  1   5  83  60]]
+Meilleur modèle sauvegardé !
+  step 0/471 loss 1.4587
+  step 100/471 loss 1.9471
+  step 200/471 loss 1.5899
+  step 300/471 loss 1.7551
+  step 400/471 loss 1.3309
+
+Epoch 3/12  loss 1.5800  acc 0.6751  bal_acc 0.4973  F1 0.5014  QWK 0.6875  F1(thr) 0.6487 [0.65, 1.1, 2.1]  33.1 min
+[[805 264   0   0]
+ [ 67 493   1   0]
+ [  1 204  40   1]
+ [  0  55  65  29]]
+  step 0/471 loss 1.6972
+  step 100/471 loss 1.7152
+  step 200/471 loss 1.0713
+  step 300/471 loss 1.6309
+  step 400/471 loss 1.3093
+
+Epoch 4/12  loss 1.4971  acc 0.7481  bal_acc 0.6044  F1 0.6306  QWK 0.8117  F1(thr) 0.7172 [0.55, 1.2, 2.1]  33.1 min
+[[904 165   0   0]
+ [ 92 461   8   0]
+ [  0 144  97   5]
+ [  0  16  80  53]]
+  step 0/471 loss 1.9204
+  step 100/471 loss 0.7986
+  step 200/471 loss 1.6338
+  step 300/471 loss 1.2921
+  step 400/471 loss 1.6252
+
+Epoch 5/12  loss 1.3958  acc 0.7723  bal_acc 0.6663  F1 0.6918  QWK 0.8468  F1(thr) 0.7266 [0.5, 1.25, 2.15]  32.5 min
+[[931 137   1   0]
+ [115 427  19   0]
+ [  0 101 132  13]
+ [  0   8  67  74]]
+Meilleur modèle sauvegardé !
+  step 0/471 loss 0.9286
+  step 100/471 loss 0.9411
+  step 200/471 loss 0.8987
+  step 300/471 loss 1.4327
+  step 400/471 loss 0.5159
+
+Epoch 6/12  loss 1.3311  acc 0.7822  bal_acc 0.6885  F1 0.7081  QWK 0.8619  F1(thr) 0.7263 [0.45, 1.3, 2.2]  33.4 min
+[[956 112   1   0]
+ [129 401  30   1]
+ [  0  82 143  21]
+ [  0   4  61  84]]
+Meilleur modèle sauvegardé !
+  step 0/471 loss 0.9686
+  step 100/471 loss 1.1912
+  step 200/471 loss 0.7190
+  step 300/471 loss 1.6488
+  step 400/471 loss 1.2270
+
+Epoch 7/12  loss 1.2736  acc 0.7891  bal_acc 0.6997  F1 0.7177  QWK 0.8685  F1(thr) 0.7306 [0.4, 1.3, 2.2]  32.2 min
+[[973  95   1   0]
+ [139 390  31   1]
+ [  0  76 145  25]
+ [  0   4  55  90]]
+Meilleur modèle sauvegardé !
+  step 0/471 loss 1.2769
+  step 100/471 loss 1.3093
+  step 200/471 loss 0.9183
+  step 300/471 loss 0.5365
+  step 400/471 loss 1.1591
+
+Epoch 8/12  loss 1.1804  acc 0.7886  bal_acc 0.7011  F1 0.7164  QWK 0.8700  F1(thr) 0.7274 [0.45, 1.45, 2.5]  33.7 min
+[[977  91   1   0]
+ [145 385  30   1]
+ [  0  73 141  32]
+ [  0   4  51  94]]
+  step 0/471 loss 2.1863
+  step 100/471 loss 1.0554
+  step 200/471 loss 0.8396
+  step 300/471 loss 0.7678
+  step 400/471 loss 1.2084
+
+Epoch 9/12  loss 1.1129  acc 0.7877  bal_acc 0.6968  F1 0.7129  QWK 0.8701  F1(thr) 0.7306 [0.4, 1.45, 2.35]  34.1 min
+[[984  84   1   0]
+ [149 377  34   1]
+ [  0  74 142  30]
+ [  0   3  54  92]]
+  step 0/471 loss 0.9394
+  step 100/471 loss 1.2377
+  step 200/471 loss 0.7798
+  step 300/471 loss 0.9924
+  step 400/471 loss 2.3447
+
+Epoch 10/12  loss 1.0724  acc 0.7857  bal_acc 0.6933  F1 0.7088  QWK 0.8682  F1(thr) 0.7225 [0.35, 1.35, 2.35]  32.7 min
+[[992  76   1   0]
+ [158 365  37   1]
+ [  3  69 142  32]
+ [  0   2  55  92]]
+  step 0/471 loss 1.1642
+  step 100/471 loss 0.8116
+  step 200/471 loss 0.8222
+  step 300/471 loss 1.1856
+  step 400/471 loss 1.0198
+
+Epoch 11/12  loss 1.0145  acc 0.7788  bal_acc 0.6809  F1 0.6970  QWK 0.8640  F1(thr) 0.7171 [0.4, 1.35, 2.4]  32.6 min
+[[993  75   1   0]
+ [167 357  36   1]
+ [  2  72 138  34]
+ [  0   3  57  89]]
+  step 0/471 loss 0.8802
+  step 100/471 loss 0.5815
+  step 200/471 loss 0.6117
+  step 300/471 loss 1.0388
+  step 400/471 loss 0.7538
+
+Epoch 12/12  loss 1.0283  acc 0.7773  bal_acc 0.6770  F1 0.6943  QWK 0.8635  F1(thr) 0.7175 [0.3, 1.35, 2.4]  32.4 min
+[[994  74   1   0]
+ [170 356  35   0]
+ [  2  74 136  34]
+ [  0   3  58  88]]
+
+Meilleur Macro-F1 (argmax) : 0.7177
+Modèle : C:\Users\kaan7\OneDrive\Desktop\AI RCH\UC_Vision_AI\models\ordinal_seed1_best_model.pth

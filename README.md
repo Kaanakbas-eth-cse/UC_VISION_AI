@@ -1,0 +1,79 @@
+# UC-Vision AI : score de Mayo endoscopique (LIMUC)
+
+Classification automatique du **score de Mayo endoscopique (0 à 3)** sur des images de coloscopie de rectocolite hémorragique, avec le dataset LIMUC.
+
+## Meilleur résultat (test set officiel : 1686 images, 86 patients jamais vus)
+
+| Modèle | Macro-F1 | Balanced acc. | Accuracy | QWK |
+|---|---|---|---|---|
+| Anciens essais (DenseNet121, dernier bloc dégelé) | ~0.67 *(validation)* | ~0.67 | ~0.74 | ~0.80 |
+| **DenseNet121 ordinal, 1 modèle, seuils** | **0.746** | 0.751 | 0.793 | 0.870 |
+| Ensemble de 3 DenseNet ordinaux, seuils | 0.748 | 0.759 | 0.797 | 0.877 |
+| ConvNeXt-Tiny régularisé (GPU), argmax | 0.732 | 0.732 | 0.795 | 0.869 |
+| **Ensemble ConvNeXt régularisé + DenseNet graine 2, argmax** | **0.7645** | **0.758** | **0.813** | **0.879** |
+
+L'historique complet, les leçons et les prochaines étapes sont dans [JOURNAL_PROJET.md](JOURNAL_PROJET.md).
+
+Les seuils de décision sont réglés sur la **validation**, puis appliqués tels quels sur le test.
+
+## Organisation du dossier
+
+```
+UC_Vision_AI/
+├── README.md               <- ce fichier
+├── GUIDE_GPU.md            <- comment entraîner sur GPU (Colab / Kaggle) et quoi essayer
+├── requirements.txt
+│
+├── src/                    <- CODE DU MEILLEUR MODELE
+│   ├── dataset.py              lecture des images directement dans le ZIP LIMUC
+│   ├── train_ordinal.py        entraînement (perte ordinale, EMA, seuils...)
+│   ├── evaluate_ordinal.py     évaluation finale sur le test set (1 modèle ou ensemble)
+│   └── preparation/            préparation et audit des données (déjà exécutés)
+│       ├── prepare_metadata.py        1. liste les images du ZIP -> limuc_metadata.csv
+│       ├── split_patients.py          2. découpage train/validation PAR PATIENT
+│       ├── create_clean_metadata.py   3. retire les images problématiques -> *_clean.csv
+│       ├── verify_clean_metadata.py   4. vérifie : aucun patient commun train/val
+│       └── audit_*.py, check_official_duplicates.py   contrôles de qualité
+│
+├── models/                 <- MODELES DU MEILLEUR RESULTAT
+│   ├── ordinal_best_model.pth          graine 42 (modèle principal)
+│   ├── ordinal_seed1_best_model.pth    graine 1  } ensemble
+│   └── ordinal_seed2_best_model.pth    graine 2  }
+│
+├── results/                <- RESULTATS DU MEILLEUR MODELE
+│   ├── ordinal*_history.csv            courbes d'entraînement (1 ligne par époque)
+│   ├── train_seed*.log                 logs complets des entraînements
+│   ├── test_metrics_*.csv              scores finaux sur le test set
+│   └── test_predictions_*.csv          prédiction pour chaque image du test
+│
+├── anciens_essais/         <- expériences 1 à 5 (code, modèles, résultats), voir son README
+├── data/
+│   ├── raw/LIMUC/          train_and_validation_sets.zip, test_set/, patient_based_classified_images/
+│   └── processed/          CSV de métadonnées (chemin image, patient, score Mayo)
+└── app/                    (application à venir)
+```
+
+## Commandes
+
+Toutes les commandes se lancent depuis le dossier `src/`.
+
+```powershell
+cd src
+..\.venv\Scripts\python.exe train_ordinal.py --smoke                 # vérification rapide (~1 min)
+..\.venv\Scripts\python.exe train_ordinal.py                         # entraînement complet (~32 min/époque sur CPU)
+..\.venv\Scripts\python.exe train_ordinal.py --seed 1 --epochs 12    # autre modèle pour l'ensemble
+..\.venv\Scripts\python.exe evaluate_ordinal.py                      # test du modèle principal
+..\.venv\Scripts\python.exe evaluate_ordinal.py ordinal_best_model.pth ordinal_seed1_best_model.pth ordinal_seed2_best_model.pth
+```
+
+## Ce qui a amélioré le modèle (de 0.67 à 0.75)
+
+1. **Perte ordinale (CE + CDW-CE)** : une erreur de 0 → 3 est pénalisée bien plus qu'une erreur de 0 → 1.
+2. **Fine-tuning de tout le réseau**, BatchNorm compris.
+3. **Images non déformées** : 288×240 au lieu de 224×224.
+4. **Augmentations** : retournements, rotations, recadrage, couleurs.
+5. **EMA des poids** : la validation est plus stable.
+6. **Seuils ordinaux** réglés en validation : environ +2 points de macro-F1.
+7. **Ensemble de 3 graines** : résultat plus stable.
+
+**Erreurs restantes :** elles sont presque toutes entre grades voisins (0↔1 et 2↔3). C'est aussi là que les experts eux-mêmes sont souvent en désaccord.

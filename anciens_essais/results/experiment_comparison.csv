@@ -1,0 +1,5 @@
+experiment,best_epoch,accuracy,balanced_accuracy,macro_f1,best_model
+Baseline,5,0.7031,0.6299,0.642,baseline_best_model.pth
+Fine-tuning,9,0.7331,0.6608,0.6649,finetune_best_model.pth
+Fine-tuning + Augmentation,11,0.7189,0.6739,0.6574,aug_best_model.pth
+EfficientNet-B0 Fine-tuning,14,0.709,0.6463,0.6502,efficientnet_best_model.pth

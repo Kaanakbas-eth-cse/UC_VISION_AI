@@ -1,0 +1,12 @@
+# Versions utilisées pour le meilleur modèle (Python 3.11)
+torch>=2.1
+torchvision>=0.16
+numpy
+pandas
+scikit-learn
+pillow
+iterative-stratification   # découpage train/validation par patient (src/preparation/split_patients.py)
+# Optionnel
+matplotlib
+grad-cam
+streamlit

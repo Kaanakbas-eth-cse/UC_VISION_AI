@@ -106,3 +106,7 @@ cd src
 7. **Ensemble de 3 graines** : résultat plus stable.
 
 **Erreurs restantes :** elles sont presque toutes entre grades voisins (0↔1 et 2↔3). C'est aussi là que les experts eux-mêmes sont souvent en désaccord.
+
+## Remerciements
+
+Projet réalisé avec l'assistance de **Claude** (Anthropic), utilisé pour l'écriture et la révision d'une partie du code (entraînement, évaluation, notebook Kaggle) et de la documentation. Les choix d'expériences, les entraînements et l'analyse des résultats ont été menés par l'auteur.

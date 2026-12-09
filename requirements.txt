@@ -1,12 +1,9 @@
-# Versions utilisées pour le meilleur modèle (Python 3.11)
-torch>=2.1
-torchvision>=0.16
-numpy
-pandas
-scikit-learn
-pillow
-iterative-stratification   # découpage train/validation par patient (src/preparation/split_patients.py)
-# Optionnel
-matplotlib
-grad-cam
-streamlit
+# Versions exactes utilisées pour les résultats du projet (Python 3.11.9, Windows, CPU).
+# Sur Kaggle / Colab, torch et torchvision sont déjà installés (versions proches) : rien à faire.
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.4.6
+pandas==3.1.1
+scikit-learn==1.9.1
+pillow==13.0.0
+iterative-stratification==0.1.9   # découpage train/validation par patient (src/preparation/split_patients.py)

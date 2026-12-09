@@ -16,13 +16,41 @@ L'historique complet, les leçons et les prochaines étapes sont dans [JOURNAL_P
 
 Les seuils de décision sont réglés sur la **validation**, puis appliqués tels quels sur le test.
 
+## Installation
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip.exe install -r requirements.txt
+```
+
+## Données
+
+Le dataset **LIMUC** (*Labeled Images for Ulcerative Colitis*, 11 276 images, 564 patients, licence CC BY 4.0) n'est **pas inclus** dans ce dépôt. Il se télécharge sur Zenodo : <https://doi.org/10.5281/zenodo.5827695>.
+
+Place les fichiers ainsi (le code lit le ZIP d'entraînement sans le décompresser) :
+
+```
+data/raw/LIMUC/
+├── train_and_validation_sets.zip     (1.6 Go, tel quel)
+└── test_set/                         (test_set.zip décompressé : dossiers "Mayo 0" ... "Mayo 3")
+```
+
+Les CSV de `data/processed/` (chemins des images, patient, score Mayo et découpage train/validation par patient) sont déjà dans le dépôt : pas besoin de relancer `src/preparation/`.
+
+**À citer si tu utilises ce travail :**
+- Polat G. et al., *Improving the Computer-Aided Estimation of Ulcerative Colitis Severity According to Mayo Endoscopic Score by Using Regression-Based Deep Learning*, Inflammatory Bowel Diseases 29(9), 2023. doi:10.1093/ibd/izac226
+- Polat G. et al., *Class Distance Weighted Cross-Entropy Loss for Ulcerative Colitis Severity Estimation*, MIUA 2022. doi:10.1007/978-3-031-12053-4_12 (la perte CDW-CE utilisée ici)
+
 ## Organisation du dossier
 
 ```
 UC_Vision_AI/
 ├── README.md               <- ce fichier
 ├── GUIDE_GPU.md            <- comment entraîner sur GPU (Colab / Kaggle) et quoi essayer
-├── requirements.txt
+├── JOURNAL_PROJET.md       <- historique des essais, résultats, leçons, prochaines étapes
+├── requirements.txt        <- versions exactes des bibliothèques
+├── notebooks/
+│   └── kaggle_train.ipynb      notebook prêt à importer dans Kaggle (GPU)
 │
 ├── src/                    <- CODE DU MEILLEUR MODELE
 │   ├── dataset.py              lecture des images directement dans le ZIP LIMUC
@@ -35,10 +63,11 @@ UC_Vision_AI/
 │       ├── verify_clean_metadata.py   4. vérifie : aucun patient commun train/val
 │       └── audit_*.py, check_official_duplicates.py   contrôles de qualité
 │
-├── models/                 <- MODELES DU MEILLEUR RESULTAT
-│   ├── ordinal_best_model.pth          graine 42 (modèle principal)
-│   ├── ordinal_seed1_best_model.pth    graine 1  } ensemble
-│   └── ordinal_seed2_best_model.pth    graine 2  }
+├── models/                 <- MODELES (.pth, NON versionnés : trop lourds pour GitHub)
+│   ├── ordinal_best_model.pth          DenseNet graine 42
+│   ├── ordinal_seed1_best_model.pth    DenseNet graine 1
+│   ├── ordinal_seed2_best_model.pth    DenseNet graine 2
+│   └── convnext_reg*_best_model.pth    ConvNeXt régularisé (entraînés sur Kaggle)
 │
 ├── results/                <- RESULTATS DU MEILLEUR MODELE
 │   ├── ordinal*_history.csv            courbes d'entraînement (1 ligne par époque)
@@ -48,9 +77,9 @@ UC_Vision_AI/
 │
 ├── anciens_essais/         <- expériences 1 à 5 (code, modèles, résultats), voir son README
 ├── data/
-│   ├── raw/LIMUC/          train_and_validation_sets.zip, test_set/, patient_based_classified_images/
+│   ├── raw/LIMUC/          images LIMUC (NON versionnées, voir « Données »)
 │   └── processed/          CSV de métadonnées (chemin image, patient, score Mayo)
-└── app/                    (application à venir)
+└── kaggle_upload/          code_et_csv.zip pour Kaggle (généré, non versionné)
 ```
 
 ## Commandes

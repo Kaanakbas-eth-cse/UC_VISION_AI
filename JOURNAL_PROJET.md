@@ -136,3 +136,13 @@ Ce fichier résume tout ce qui a été fait, appris et décidé sur le projet : 
 - `kaggle_upload/` : le zip envoyé à Kaggle.
 - `data/raw/` : LIMUC, non versionné. `data/processed/` : les CSV de métadonnées.
 - `../images/` (dans AI RCH) : copie identique de `data/raw` (4.2 Go). On peut la supprimer, mais pas encore fait.
+- `notebooks/kaggle_train.ipynb` : le notebook Kaggle complet (installation, smoke, entraînement, évaluation, préparation de l'Output).
+
+## 9. Dépôt git
+
+- Dépôt git local dans `UC_Vision_AI/` (branche `main`), destiné à un dépôt **privé** sur GitHub.
+- **Exclus** par `.gitignore` : `.venv/`, `data/raw/`, `*.pth`, `kaggle_upload/`, `results/smoke_*`.
+- `requirements.txt` donne les versions exactes (Python 3.11.9, torch 2.15.0, torchvision 0.29.2).
+- LIMUC : Zenodo, doi:10.5281/zenodo.5827695, licence CC BY 4.0. La source et les citations sont dans le README.
+- Fichiers vides retirés : `src/gradcam.py`, `app/`, `data/annotations/`.
+- **Risque :** le projet est dans OneDrive (Bureau synchronisé), qui peut corrompre `.git`. Il est conseillé de le déplacer, par exemple dans `C:\Projets\UC_Vision_AI`, et de recréer le `.venv`.

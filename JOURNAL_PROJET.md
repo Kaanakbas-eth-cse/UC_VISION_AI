@@ -24,8 +24,11 @@ Ce fichier résume tout ce qui a été fait, appris et décidé sur le projet : 
 | | ConvNeXt-Tiny, EMA corrigée, réglages DenseNet | 0.7336 (ép. 2) | 0.708 / 0.718 | 0.857 |
 | | **ConvNeXt-Tiny régularisé** (`convnext_reg`) | 0.7302 (ép. 4) | **0.732** / 0.727 | 0.869 |
 | | **Ensemble convnext_reg + DenseNet graine 2** | — | **0.7645** (argmax) / 0.751 (seuils) | **0.879** |
+| | ConvNeXt régularisé graine 42 (ré-entraîné, reproduit à l'identique) / graine 1 / graine 2 | 0.7302 / 0.7238 / 0.7222 | 0.732 / 0.745 / 0.729 (argmax) | 0.869 / 0.869 / 0.862 |
+| | Ensemble 3 ConvNeXt régularisés | — | 0.741 (argmax) / 0.744 (seuils) | 0.873 |
+| | Ensemble 3 ConvNeXt + DenseNet graine 2 | — | 0.749 (argmax) / 0.753 (seuils) | 0.877 |
 
-**Meilleur résultat actuel : macro-F1 0.7645 et QWK 0.879 sur le test**, avec l'ensemble ConvNeXt régularisé + DenseNet graine 2 en décision argmax.
+**Meilleur résultat actuel : macro-F1 0.7645 et QWK 0.879 sur le test**, avec l'ensemble ConvNeXt régularisé + DenseNet graine 2 en décision argmax. **Attention :** ce couple et la règle argmax ont été choisis en regardant le test, donc ce chiffre est optimiste. Les ensembles plus gros (3 ConvNeXt + DenseNet : 0.753 avec seuils) sont des estimations plus honnêtes, autour de 0.75.
 
 ## 3. Pourquoi les anciens essais plafonnaient à 0.67
 
@@ -78,7 +81,7 @@ Ce fichier résume tout ce qui a été fait, appris et décidé sur le projet : 
 1. **Le GPU ne rend pas le modèle meilleur à lui seul,** il permet de tester beaucoup plus d'idées. Une époque prend environ 32 min sur ton CPU, contre environ 2.4 min sur une T4 Kaggle.
 2. **Bug de l'EMA avec un decay fixe de 0.999.** Avec un batch de 32, il n'y a que 235 pas par époque. À l'époque 3, l'EMA contenait encore environ 50 % des poids de départ, et le F1 tombait de 0.73 à 0.45. La décroissance avec échauffement a corrigé le problème.
 3. **ConvNeXt sur-apprend avec les réglages de DenseNet.** Avec ces réglages, le pic arrivait à l'époque 2 et le test était décevant (0.708 contre 0.734 en validation). En passant à un LR de 5e-5, un weight decay de 0.05 et un drop path de 0.2, le pic arrive à l'époque 4 et le test atteint 0.732, autant que la validation.
-4. **Les ensembles de familles différentes rapportent beaucoup.** DenseNet + ConvNeXt fait +2.3 points sur le meilleur modèle seul, surtout grâce à Mayo 2 (F1 de 0.64 à 0.71).
+4. **Mélanger les familles rapporte plus qu'empiler des graines.** DenseNet + ConvNeXt fait +2.3 points sur le meilleur modèle seul (couple choisi sur le test, donc optimiste), surtout grâce à Mayo 2 (F1 de 0.64 à 0.71). À l'inverse, 3 graines ConvNeXt ne font que +1 point sur une seule (0.744 contre 0.732, avec seuils), et ajouter ensuite un DenseNet redonne +1 point (0.753).
 5. **Les erreurs restantes sont presque toutes entre grades voisins** (0↔1 et 2↔3). Le modèle ne confond presque jamais 0 et 3.
 6. **Rigueur méthodologique.**
    - Les seuils sont réglés sur la validation, jamais sur le test.
@@ -100,7 +103,7 @@ Ce fichier résume tout ce qui a été fait, appris et décidé sur le projet : 
 1. Installation : cherche les fichiers dans `/kaggle/input`, décompresse, crée des liens symboliques vers `/kaggle/working/UC_Vision_AI`.
 2. `--smoke` : vérification rapide, qui écrit `smoke_best_model.pth` et n'écrase donc rien.
 3. Entraînement + `evaluate_ordinal.py`.
-4. *(À ajouter)* Copie des `.pth` et des `.csv` à la racine de `/kaggle/working`, et suppression de `data/` et `_unzipped/`.
+4. Copie des `.pth` et des `.csv` à la racine de `/kaggle/working`, et suppression de `data/` et `_unzipped/`.
 
 **Lancement :** **Save Version → Save & Run All (Commit)**. Seul un commit enregistre l'*Output*. Une session interactive n'y laisse rien, et ses fichiers se téléchargent depuis le panneau de droite.
 
@@ -120,8 +123,8 @@ Ce fichier résume tout ce qui a été fait, appris et décidé sur le projet : 
 
 ## 7. Prochaines étapes (par ordre d'intérêt)
 
-1. **Récupérer `convnext_reg_best_model.pth`** : **perdu**. Le run `convnext_reg` (notebook `ucvision-ai`) n'a pas enregistré son Output (dossiers « empty »). Seuls ses logs ont été récupérés, dans `results/convnext_reg_kaggle.log` et `results/convnext_reg_history.csv`. Pour avoir à nouveau ce modèle, il faut le **ré-entraîner** (même commande, seed 42, ~25 min) dans un **Commit** qui se termine par la cellule de copie vers `/kaggle/working` (voir `notebooks/kaggle_train.ipynb`).
-2. **Entraîner 2 graines de plus de ConvNeXt régularisé** (`--seed 1 --name convnext_reg_s1`, `--seed 2 --name convnext_reg_s2`), puis l'ensemble 3 DenseNet + 3 ConvNeXt, évaluable sur CPU.
+1. **Télécharger les `.pth` du run 3 graines** (notebook `ucvision-ai`, version committée du 9 déc. 2026 : `convnext_reg`, `convnext_reg_s1`, `convnext_reg_s2` + historiques CSV) depuis l'Output Kaggle, les mettre dans `models/` et `results/`. Le log est déjà dans `results/convnext_reg_3seeds_kaggle.log`. `convnext_reg` graine 42 a été ré-entraîné et donne exactement les mêmes chiffres (val 0.7302, test 0.732).
+2. **Évaluer l'ensemble 3 DenseNet + 3 ConvNeXt** sur CPU : `python evaluate_ordinal.py ordinal_best_model.pth ordinal_seed1_best_model.pth ordinal_seed2_best_model.pth convnext_reg_best_model.pth convnext_reg_s1_best_model.pth convnext_reg_s2_best_model.pth`.
 3. **Ajouter `--split val` à `evaluate_ordinal.py`** pour choisir l'ensemble sur la validation, puis faire une seule évaluation finale sur le test.
 4. **Tester EfficientNetV2-S régularisé,** une 3e famille pour la diversité.
 5. **Entraîner sur train + validation** avec un nombre d'époques fixe (≈ 5), soit 25 % de données en plus.

@@ -145,4 +145,5 @@ Ce fichier résume tout ce qui a été fait, appris et décidé sur le projet : 
 - `requirements.txt` donne les versions exactes (Python 3.11.9, torch 2.15.0, torchvision 0.29.2).
 - LIMUC : Zenodo, doi:10.5281/zenodo.5827695, licence CC BY 4.0. La source et les citations sont dans le README.
 - Fichiers vides retirés : `src/gradcam.py`, `app/`, `data/annotations/`.
+- Dépôt GitHub privé : `Kaanakbas-eth-cse/UC_Vision_AI`. Chaque commit écrit avec Claude porte la mention « Co-Authored-By: Claude », et le README le remercie aussi (section « Remerciements ») : choix de transparence de l’auteur.
 - **Risque :** le projet est dans OneDrive (Bureau synchronisé), qui peut corrompre `.git`. Il est conseillé de le déplacer, par exemple dans `C:\Projets\UC_Vision_AI`, et de recréer le `.venv`.

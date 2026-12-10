@@ -54,6 +54,8 @@ UC_Vision_AI/
 ├── GUIDE_GPU.md            <- comment entraîner sur GPU (Colab / Kaggle) et quoi essayer
 ├── JOURNAL_PROJET.md       <- historique des essais, résultats, leçons, prochaines étapes
 ├── requirements.txt        <- versions exactes des bibliothèques
+├── app/
+│   └── app.py                  application web : dépôt d'images -> score de Mayo + carte de chaleur
 ├── notebooks/
 │   └── kaggle_train.ipynb      notebook prêt à importer dans Kaggle (GPU)
 │
@@ -61,6 +63,7 @@ UC_Vision_AI/
 │   ├── dataset.py              lecture des images directement dans le ZIP LIMUC
 │   ├── train_ordinal.py        entraînement (perte ordinale, EMA, seuils...)
 │   ├── evaluate_ordinal.py     évaluation finale sur le test set (1 modèle ou ensemble)
+│   ├── gradcam.py              prédiction d'une image + carte de chaleur Grad-CAM
 │   └── preparation/            préparation et audit des données (déjà exécutés)
 │       ├── prepare_metadata.py        1. liste les images du ZIP -> limuc_metadata.csv
 │       ├── split_patients.py          2. découpage train/validation PAR PATIENT
@@ -99,6 +102,31 @@ cd src
 ..\.venv\Scripts\python.exe evaluate_ordinal.py                      # test du modèle principal
 ..\.venv\Scripts\python.exe evaluate_ordinal.py ordinal_best_model.pth ordinal_seed1_best_model.pth ordinal_seed2_best_model.pth
 ```
+
+## Application web (score de Mayo + carte de chaleur)
+
+```powershell
+.venv\Scripts\streamlit.exe run app/app.py
+```
+
+L'application s'ouvre dans le navigateur (http://localhost:8501), en local : les images ne quittent pas l'ordinateur.
+
+- **Dépôt d'images :** une ou plusieurs images d'endoscopie (BMP, PNG, JPG, TIFF).
+- **Résultats par image :**
+  - le **score de Mayo** (décision par seuils ordinaux) ;
+  - une **estimation continue** de 0 à 3, `E[y] = Σ k·p_k`, utile entre deux grades ;
+  - les probabilités des 4 classes.
+- **Carte de chaleur (Grad-CAM) :** le rouge marque les zones qui ont fait **monter** le score.
+  - Le gradient est calculé sur `E[y]`, puis la moyenne est faite sur les modèles de l'ensemble.
+  - L'intensité suit aussi la sévérité estimée : une muqueuse jugée saine reste presque sans rouge.
+  - Les caches noirs de l'endoscope sont exclus.
+  - Ce n'est pas une segmentation des lésions, mais ce qui a influencé la décision du modèle.
+- **Plusieurs images :** score maximal (l'atteinte la plus sévère), tableau des résultats et export CSV.
+- **Deux modes :** l'ensemble des 6 modèles, environ 10 s par image sur CPU, ou 1 DenseNet, plus rapide.
+
+En ligne de commande : `cd src`, puis `..\.venv\Scripts\python.exe gradcam.py image.bmp`. Cette commande écrit `image_gradcam.png`.
+
+⚠️ C'est un prototype de recherche, pas un dispositif médical. Les modèles ont été entraînés sur un seul centre (LIMUC).
 
 ## Ce qui a amélioré le modèle (de 0.67 à 0.75)
 

@@ -125,15 +125,23 @@ Ce fichier résume tout ce qui a été fait, appris et décidé sur le projet : 
 ## 7. Prochaines étapes (par ordre d'intérêt)
 
 1. ✅ *(fait le 10 déc. 2026)* Les 3 `.pth` ConvNeXt sont dans `models/` (le navigateur les avait renommés en `.zip` : ce sont bien les `.pth`, il suffit de renommer), les historiques dans `results/`, et l'ensemble des 6 modèles est évalué : 0.761 avec seuils.
-2. **Alléger l'Output Kaggle** : la cellule de copie fait `cp`, donc les modèles sont en double (≈ 750 Mo au lieu de 335). Utiliser `mv` et supprimer `UC_Vision_AI/` à la fin. Télécharger les fichiers un par un, pas « tout ».
-3. **Ajouter `--split val` à `evaluate_ordinal.py`** pour choisir l'ensemble sur la validation, puis faire une seule évaluation finale sur le test.
-4. **Tester EfficientNetV2-S régularisé,** une 3e famille pour la diversité.
-5. **Entraîner sur train + validation** avec un nombre d'époques fixe (≈ 5), soit 25 % de données en plus.
-6. En option : Dropout dans la tête de ConvNeXt, Mixup / CutMix, réglage de `CDW_ALPHA` et `CDW_WEIGHT`.
+2. ✅ *(fait le 10 déc. 2026)* **Application web** `app/app.py` (Streamlit) + `src/gradcam.py`.
+   - Dépôt d'images, score de Mayo (ensemble des 6 modèles, seuils), estimation continue E[y], probabilités, export CSV.
+   - Carte Grad-CAM rouge : gradient de E[y] sur la sortie de `model.features`, moyenne des 6 modèles.
+   - Opacité × min(1, E/1.5), pour qu'une image saine reste presque sans rouge ; caches noirs masqués.
+   - Environ 10 s par image sur CPU. Testée dans le navigateur sur des images Mayo 0, 2 et 3 du test.
+   - Piège : le ReLU *inplace* de DenseNet après `features`. Le hook renvoie une copie (`output.clone()`) pour garder les activations intactes.
+   - Pistes : déploiement sur Hugging Face Spaces (prévoir les .pth hors GitHub), comparer Grad-CAM++ ou des cartes par classe.
+3. **Alléger l'Output Kaggle** : la cellule de copie fait `cp`, donc les modèles sont en double (≈ 750 Mo au lieu de 335). Utiliser `mv` et supprimer `UC_Vision_AI/` à la fin. Télécharger les fichiers un par un, pas « tout ».
+4. **Ajouter `--split val` à `evaluate_ordinal.py`** pour choisir l'ensemble sur la validation, puis faire une seule évaluation finale sur le test.
+5. **Tester EfficientNetV2-S régularisé,** une 3e famille pour la diversité.
+6. **Entraîner sur train + validation** avec un nombre d'époques fixe (≈ 5), soit 25 % de données en plus.
+7. En option : Dropout dans la tête de ConvNeXt, Mixup / CutMix, réglage de `CDW_ALPHA` et `CDW_WEIGHT`.
 
 ## 8. Organisation des fichiers
 
-- `src/` : le code actuel (`train_ordinal.py`, `evaluate_ordinal.py`, `dataset.py`, `preparation/`).
+- `src/` : le code actuel (`train_ordinal.py`, `evaluate_ordinal.py`, `gradcam.py`, `dataset.py`, `preparation/`).
+- `app/app.py` : l'application web Streamlit (`.venv\Scripts\streamlit.exe run app/app.py`).
 - `models/` : les `.pth`, non versionnés dans git car trop lourds.
 - `results/` : historiques, logs, métriques et prédictions sur le test.
 - `anciens_essais/` : expériences 1 à 5.
@@ -148,6 +156,6 @@ Ce fichier résume tout ce qui a été fait, appris et décidé sur le projet : 
 - **Exclus** par `.gitignore` : `.venv/`, `data/raw/`, `*.pth`, `kaggle_upload/`, `results/smoke_*`.
 - `requirements.txt` donne les versions exactes (Python 3.11.9, torch 2.15.0, torchvision 0.29.2).
 - LIMUC : Zenodo, doi:10.5281/zenodo.5827695, licence CC BY 4.0. La source et les citations sont dans le README.
-- Fichiers vides retirés : `src/gradcam.py`, `app/`, `data/annotations/`.
-- Dépôt GitHub privé : `Kaanakbas-eth-cse/UC_Vision_AI`. Chaque commit écrit avec Claude porte la mention « Co-Authored-By: Claude », et le README le remercie aussi (section « Remerciements ») : choix de transparence de l’auteur.
+- Fichiers vides retirés : `data/annotations/`. `src/gradcam.py` et `app/app.py` ont été ré-écrits pour de vrai (application web).
+- Dépôt GitHub privé : `Kaanakbas-eth-cse/UC_VISION_AI` (renommé sur GitHub ; remote local mis à jour). Chaque commit écrit avec Claude porte la mention « Co-Authored-By: Claude », et le README le remercie aussi (section « Remerciements ») : choix de transparence de l’auteur.
 - **Risque :** le projet est dans OneDrive (Bureau synchronisé), qui peut corrompre `.git`. Il est conseillé de le déplacer, par exemple dans `C:\Projets\UC_Vision_AI`, et de recréer le `.venv`.

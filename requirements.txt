@@ -7,3 +7,4 @@ pandas==3.1.1
 scikit-learn==1.9.1
 pillow==13.0.0
 iterative-stratification==0.1.9   # découpage train/validation par patient (src/preparation/split_patients.py)
+streamlit==1.67.0                  # application web (app/app.py)

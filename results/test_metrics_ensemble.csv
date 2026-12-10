@@ -1,3 +1,3 @@
 mode,models,accuracy,balanced_accuracy,macro_f1,qwk
-argmax,ordinal_best_model.pth + ordinal_seed1_best_model.pth + ordinal_seed2_best_model.pth,0.8036773428232503,0.7401520796804988,0.7476705768041659,0.872745275632858
-thresholds,ordinal_best_model.pth + ordinal_seed1_best_model.pth + ordinal_seed2_best_model.pth,0.7965599051008304,0.7590015190526587,0.7477797421190377,0.8766040158483219
+argmax,ordinal_best_model.pth + ordinal_seed1_best_model.pth + ordinal_seed2_best_model.pth + convnext_reg_best_model.pth + convnext_reg_s1_best_model.pth + convnext_reg_s2_best_model.pth,0.8072360616844603,0.7464134890296491,0.7531120150409235,0.8749735767229682
+thresholds,ordinal_best_model.pth + ordinal_seed1_best_model.pth + ordinal_seed2_best_model.pth + convnext_reg_best_model.pth + convnext_reg_s1_best_model.pth + convnext_reg_s2_best_model.pth,0.8048635824436536,0.7734625614071113,0.7611498609005832,0.880245594155163

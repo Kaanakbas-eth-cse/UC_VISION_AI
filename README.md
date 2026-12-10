@@ -7,14 +7,15 @@ Classification automatique du **score de Mayo endoscopique (0 à 3)** sur des im
 | Modèle | Macro-F1 | Balanced acc. | Accuracy | QWK |
 |---|---|---|---|---|
 | Anciens essais (DenseNet121, dernier bloc dégelé) | ~0.67 *(validation)* | ~0.67 | ~0.74 | ~0.80 |
-| **DenseNet121 ordinal, 1 modèle, seuils** | **0.746** | 0.751 | 0.793 | 0.870 |
+| DenseNet121 ordinal, 1 modèle, seuils | 0.746 | 0.751 | 0.793 | 0.870 |
 | Ensemble de 3 DenseNet ordinaux, seuils | 0.748 | 0.759 | 0.797 | 0.877 |
 | ConvNeXt-Tiny régularisé (GPU), argmax | 0.732 | 0.732 | 0.795 | 0.869 |
 | Ensemble 3 ConvNeXt régularisés (graines 42/1/2), seuils | 0.744 | 0.760 | 0.790 | 0.873 |
 | Ensemble 3 ConvNeXt régularisés + DenseNet graine 2, seuils | 0.753 | 0.768 | 0.799 | 0.877 |
-| **Ensemble ConvNeXt régularisé + DenseNet graine 2, argmax** | **0.7645** | **0.758** | **0.813** | **0.879** |
+| Ensemble ConvNeXt régularisé + DenseNet graine 2, argmax *(choisi sur le test, optimiste)* | 0.7645 | 0.758 | 0.813 | 0.879 |
+| **Ensemble 3 DenseNet + 3 ConvNeXt régularisés, seuils** | **0.761** | **0.774** | **0.805** | **0.880** |
 
-⚠️ La dernière ligne a été choisie (composition et règle de décision) en regardant le test : c'est un score optimiste. Le choix final se fera sur la validation.
+Le résultat de référence est la dernière ligne : **tous** les modèles entraînés, et la règle des seuils fixée à l'avance (réglés sur la validation). Rien n'y a été choisi en regardant le test. La ligne 0.7645 est plus haute, mais le couple et la règle argmax ont été choisis après avoir vu le test : ce score est optimiste.
 
 L'historique complet, les leçons et les prochaines étapes sont dans [JOURNAL_PROJET.md](JOURNAL_PROJET.md).
 

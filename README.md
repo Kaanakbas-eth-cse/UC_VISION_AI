@@ -55,10 +55,14 @@ UC_Vision_AI/
 ├── README.md
 ├── GUIDE_GPU.md            training on a GPU (Kaggle / Colab) and what to try next
 ├── PROJECT_LOG.md          experiment history, results, lessons, next steps
+├── DEPLOYMENT.md           hosting the web interface online, invite-only
 ├── requirements.txt        pinned library versions
 ├── app/
 │   ├── app.py              web interface: image upload -> Mayo score + activation map
-│   └── .streamlit/         interface theme
+│   ├── requirements.txt    dependencies of the hosted app (CPU-only PyTorch)
+│   └── .streamlit/         interface theme and upload limits
+├── scripts/
+│   └── upload_weights.py   uploads the checkpoints to a private Hugging Face repository
 ├── notebooks/
 │   └── kaggle_train.ipynb  ready-to-import Kaggle notebook (GPU training)
 │
@@ -128,6 +132,8 @@ The interface opens at http://localhost:8501 and runs entirely on the local mach
   - The map shows what influenced the model; it is not a lesion segmentation.
 - **Several images:** highest score across the examination, results table and CSV export.
 - **Two modes:** the 6-model ensemble (about 10 s per image on a CPU) or a single DenseNet121 (faster).
+
+**Online, invite-only access:** the interface can be hosted as a private Streamlit Community Cloud app, with the weights in a private Hugging Face repository. Every session starts with a research-use acknowledgement. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 From the command line: `cd src`, then `..\.venv\Scripts\python.exe gradcam.py image.bmp` writes `image_gradcam.png`.
 

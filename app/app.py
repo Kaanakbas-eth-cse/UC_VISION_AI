@@ -9,11 +9,16 @@ drove the score up.
 Run from the UC_Vision_AI folder:
     .venv\\Scripts\\streamlit.exe run app/app.py
 
+Online deployment (invite-only Streamlit Community Cloud app, weights in a
+private Hugging Face repository) is described in DEPLOYMENT.md.
+
 Research prototype, not a medical device.
 """
 
 from io import BytesIO
 from pathlib import Path
+import hashlib
+import os
 import sys
 
 import altair as alt
@@ -36,19 +41,50 @@ GRADES = {
     3: ("Severe activity: ulceration, spontaneous bleeding", "red"),
 }
 GRADE_COLORS = ["#2F7D4F", "#B7791F", "#C2541B", "#B42318"]
+MAX_FILES = 60          # images per analysis; the upload size per file is capped in config.toml
 
 st.set_page_config(page_title="UC-Vision | Mayo score", page_icon=":material/biotech:", layout="wide")
 
 
+def setting(key):
+    """Read a deployment setting from Streamlit secrets, then from the environment."""
+    try:
+        if key in st.secrets:
+            return str(st.secrets[key])
+    except Exception:        # no secrets file: local use
+        pass
+    return os.environ.get(key)
+
+
+@st.cache_resource(show_spinner="Downloading model weights…")
+def fetch_weights(names):
+    """Download missing checkpoints from the private Hugging Face repository, if configured.
+
+    Locally the .pth files are already in models/ and nothing is downloaded.
+    """
+    repo = setting("HF_MODEL_REPO")
+    missing = [n for n in names if not (MODEL_DIR / n).exists()]
+    if repo and missing:
+        from huggingface_hub import hf_hub_download
+        MODEL_DIR.mkdir(parents=True, exist_ok=True)
+        for name in missing:
+            hf_hub_download(repo_id=repo, filename=name, token=setting("HF_TOKEN"), local_dir=MODEL_DIR)
+    return tuple(n for n in names if (MODEL_DIR / n).exists())
+
+
 @st.cache_resource(show_spinner="Loading models…")
 def load_predictor(names):
-    return MayoPredictor([n for n in names if (MODEL_DIR / n).exists()])
+    return MayoPredictor(list(names))
 
 
-@st.cache_data(show_spinner=False, max_entries=200)
 def predict_bytes(data, names):
-    """Cached per image and model set, so moving the slider does not rerun the models."""
-    return load_predictor(names).predict(Image.open(BytesIO(data)))
+    """Per-session cache: moving the slider does not rerun the models, and results
+    are never shared between users or kept after the session ends."""
+    cache = st.session_state.setdefault("predictions", {})
+    key = (hashlib.sha256(data).hexdigest(), names)
+    if key not in cache:
+        cache[key] = load_predictor(names).predict(Image.open(BytesIO(data)))
+    return cache[key]
 
 
 def probability_chart(probs):
@@ -88,26 +124,53 @@ with st.sidebar:
         "or acquisition settings. Most remaining errors are between adjacent grades."
     )
 
-# ----- Header and controls -----
+# ----- Header -----
 st.title("Endoscopic Mayo score")
 st.caption(
     "Ulcerative colitis · Mayo endoscopic subscore (0–3) with activation maps · "
-    ":material/lock: images are processed locally and are not stored · "
+    ":material/lock: images are analysed in memory and never stored · "
     "**Research use only, not a medical device.**"
 )
+
+# ----- Research-use acknowledgement (once per session) -----
+if not st.session_state.get("acknowledged"):
+    with st.container(border=True):
+        st.subheader("Research use only", icon=":material/science:")
+        st.markdown(
+            "This tool is a research prototype developed for academic purposes. It is **not a "
+            "medical device** and must not be used for diagnosis, treatment decisions or any "
+            "other clinical purpose."
+        )
+        st.markdown(
+            "- Upload only **de-identified** images, or images from public research datasets.\n"
+            "- Results are model estimates and may be wrong, especially on images from other "
+            "endoscopes or centres.\n"
+            "- Images are analysed in memory for the current session and are not stored."
+        )
+        if st.button("I understand, continue", type="primary", icon=":material/check:"):
+            st.session_state["acknowledged"] = True
+            st.rerun()
+    st.stop()
+
+# ----- Controls -----
 
 with st.container(horizontal=True, vertical_alignment="bottom", gap="medium"):
     mode = st.segmented_control("Model", list(MODES), default=list(MODES)[0], required=True, width="content")
     opacity = st.slider("Map intensity", 0.2, 1.0, 0.65, 0.05, width=260)
 
-names = tuple(MODES[mode])
-missing = [n for n in names if not (MODEL_DIR / n).exists()]
-if len(missing) == len(names):
-    st.error(f"No model weights found in {MODEL_DIR}. Copy the .pth files into models/.",
-             icon=":material/error:")
+requested = tuple(MODES[mode])
+try:
+    names = fetch_weights(requested)
+except Exception as error:   # wrong token or repository name
+    st.error(f"Could not download the model weights: {error}", icon=":material/error:")
     st.stop()
-if missing:
-    st.warning("Missing weights, skipped: " + ", ".join(missing), icon=":material/warning:")
+if not names:
+    st.error("No model weights available. Locally, copy the .pth files into models/; online, "
+             "set HF_MODEL_REPO and HF_TOKEN in the app secrets.", icon=":material/error:")
+    st.stop()
+if len(names) < len(requested):
+    st.warning("Missing weights, skipped: " + ", ".join(sorted(set(requested) - set(names))),
+               icon=":material/warning:")
 
 files = st.file_uploader(
     "Endoscopic images",
@@ -116,16 +179,25 @@ files = st.file_uploader(
     help="White-light colonoscopy frames. Several images from one examination can be analysed together.",
 )
 if not files:
-    st.caption("Supported formats: BMP, PNG, JPEG, TIFF.")
+    st.caption(f"Supported formats: BMP, PNG, JPEG, TIFF. Up to {MAX_FILES} images per analysis.")
     st.stop()
+if len(files) > MAX_FILES:
+    st.warning(f"{len(files)} images selected; only the first {MAX_FILES} are analysed.",
+               icon=":material/warning:")
+    files = files[:MAX_FILES]
 
 progress = st.progress(0.0, text="Analysing…")
 results = []
 for i, f in enumerate(files):
     data = f.getvalue()
-    results.append((f.name, data, predict_bytes(data, names)))
+    try:
+        results.append((f.name, data, predict_bytes(data, names)))
+    except Exception:          # unreadable or corrupted image: skip it, keep the others
+        st.warning(f"{f.name} could not be read and was skipped.", icon=":material/warning:")
     progress.progress((i + 1) / len(files), text=f"Analysing image {i + 1} of {len(files)}")
 progress.empty()
+if not results:
+    st.stop()
 
 table = pd.DataFrame([
     {"Image": name, "Mayo": r["mayo"], "Estimate": r["expected"],

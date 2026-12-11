@@ -63,7 +63,7 @@ def main():
         ckpt = torch.load(MODEL_DIR / name, map_location=device, weights_only=False)
         # Each model is evaluated with ITS backbone and ITS image size
         # (stored in the .pth by train_ordinal.py).
-        model = create_model(ckpt.get("backbone", "densenet121")).to(device)
+        model = create_model(ckpt.get("backbone", "densenet121"), pretrained=False).to(device)
         model.load_state_dict(ckpt["model_state_dict"])
         test_ds.transform = make_val_transforms(tuple(ckpt.get("image_size", IMAGE_SIZE)))
         loader = DataLoader(test_ds, batch_size=32, shuffle=False, num_workers=0)

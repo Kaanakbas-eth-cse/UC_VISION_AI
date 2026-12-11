@@ -23,3 +23,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Deployment secrets (Hugging Face token, ...): never version
+.streamlit/secrets.toml
+app/.streamlit/secrets.toml

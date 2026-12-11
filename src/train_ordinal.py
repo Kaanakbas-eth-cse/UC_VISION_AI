@@ -170,7 +170,7 @@ def build_loaders(smoke=False, image_size=IMAGE_SIZE, batch_size=BATCH_SIZE):
 BACKBONES = ["densenet121", "convnext_tiny", "efficientnet_v2_s"]
 
 
-def create_model(backbone="densenet121", drop_path=None):
+def create_model(backbone="densenet121", drop_path=None, pretrained=True):
     """ImageNet-pretrained network whose last layer (1000 ImageNet classes)
     is replaced by a 4-class Mayo layer. The WHOLE network is trained.
 
@@ -184,20 +184,24 @@ def create_model(backbone="densenet121", drop_path=None):
     skipping whole residual blocks during training, against overfitting.
     None = torchvision default (0.1 ConvNeXt, 0.2 EfficientNet). It has no
     effect at inference, so evaluation does not need to know it.
+
+    pretrained=False skips downloading the ImageNet weights: use it when a
+    trained checkpoint is loaded right after (evaluation, web interface).
     """
     extra = {} if drop_path is None else {"stochastic_depth_prob": drop_path}
+    pick = lambda w: w.DEFAULT if pretrained else None   # noqa: E731
     if backbone == "densenet121":
-        model = models.densenet121(weights=models.DenseNet121_Weights.DEFAULT)
+        model = models.densenet121(weights=pick(models.DenseNet121_Weights))
         # Dropout(0.3): drops 30% of the features during training (against overfitting)
         model.classifier = nn.Sequential(
             nn.Dropout(0.3),
             nn.Linear(model.classifier.in_features, NUM_CLASSES),
         )
     elif backbone == "convnext_tiny":
-        model = models.convnext_tiny(weights=models.ConvNeXt_Tiny_Weights.DEFAULT, **extra)
+        model = models.convnext_tiny(weights=pick(models.ConvNeXt_Tiny_Weights), **extra)
         model.classifier[2] = nn.Linear(model.classifier[2].in_features, NUM_CLASSES)
     elif backbone == "efficientnet_v2_s":
-        model = models.efficientnet_v2_s(weights=models.EfficientNet_V2_S_Weights.DEFAULT, **extra)
+        model = models.efficientnet_v2_s(weights=pick(models.EfficientNet_V2_S_Weights), **extra)
         model.classifier[1] = nn.Linear(model.classifier[1].in_features, NUM_CLASSES)
     else:
         raise ValueError(f"unknown backbone: {backbone} (choices: {BACKBONES})")

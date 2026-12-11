@@ -133,6 +133,12 @@ Everything done, learned and decided in the project: results, technical choices,
    - Pitfall: DenseNet applies an in-place ReLU after `features`; the hook returns `output.clone()` so the stored activations stay intact.
    - Theme in `app/.streamlit/config.toml` (IBM Plex Sans, neutral surfaces, teal accent, light and dark).
    - Ideas: deployment on Hugging Face Spaces (weights hosted outside GitHub), Grad-CAM++ or per-class maps.
+2b. Prepared (2026-12-11): **invite-only online deployment** (see DEPLOYMENT.md).
+   - Hosting: private Streamlit Community Cloud app (viewers invited by e-mail, sign-in handled by Streamlit, HTTPS), code from the private GitHub repository, weights from a private Hugging Face model repository with a read-only token (`HF_MODEL_REPO`, `HF_TOKEN` secrets).
+   - App: research-use acknowledgement at the start of every session, per-session result cache (nothing shared between users or kept), 25 MB per file, 60 images per analysis, unreadable files skipped.
+   - `create_model(..., pretrained=False)` for inference: no ImageNet download when a checkpoint is loaded.
+   - `app/requirements.txt` uses CPU-only PyTorch wheels; `scripts/upload_weights.py` refuses public repositories.
+   - Not yet deployed: needs the author's Hugging Face and Streamlit accounts.
 3. Done (2026-12-11): **lighter Kaggle Output**. The last notebook cell now uses `mv` and deletes `UC_Vision_AI/`, so each file appears once.
 4. **Add `--split val` to `evaluate_ordinal.py`** to choose the ensemble on validation, then run a single final test evaluation.
 5. **Try a regularised EfficientNetV2-S,** a third architecture for diversity.

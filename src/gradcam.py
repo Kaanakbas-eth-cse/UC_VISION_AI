@@ -47,7 +47,7 @@ class MayoPredictor:
         for name in names:
             # weights_only=False: our own checkpoints also store numpy metrics
             ckpt = torch.load(MODEL_DIR / name, map_location=self.device, weights_only=False)
-            model = create_model(ckpt.get("backbone", "densenet121")).to(self.device).eval()
+            model = create_model(ckpt.get("backbone", "densenet121"), pretrained=False).to(self.device).eval()
             model.load_state_dict(ckpt["model_state_dict"])
             for p in model.parameters():          # weight gradients are not needed
                 p.requires_grad_(False)

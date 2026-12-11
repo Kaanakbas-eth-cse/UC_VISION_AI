@@ -5,7 +5,7 @@ import pandas as pd
 from iterstrat.ml_stratifiers import MultilabelStratifiedShuffleSplit
 
 # --------------------------------------------------
-# 1. Chemins
+# 1. Paths
 # --------------------------------------------------
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
@@ -21,22 +21,22 @@ TRAIN_PATH = OUTPUT_DIR / "train_metadata.csv"
 VAL_PATH = OUTPUT_DIR / "validation_metadata.csv"
 
 # --------------------------------------------------
-# 2. Charger les métadonnées
+# 2. Load the metadata
 # --------------------------------------------------
 
 df = pd.read_csv(METADATA_PATH)
 
 # --------------------------------------------------
-# 3. Construire une ligne par patient
-#    Chaque colonne Mayo indique si le patient
-#    possède au moins une image de cette classe.
+# 3. One row per patient
+#    Each Mayo column tells whether the patient
+#    has at least one image of that class.
 # --------------------------------------------------
 
 patient_labels = (
     pd.crosstab(df["patient_id"], df["mayo_label"]) > 0
 ).astype(int)
 
-# Garantir la présence des quatre classes
+# Make sure all four classes are present
 patient_labels = patient_labels.reindex(
     columns=[0, 1, 2, 3],
     fill_value=0
@@ -46,7 +46,7 @@ X = np.zeros((len(patient_labels), 1))
 y = patient_labels.to_numpy()
 
 # --------------------------------------------------
-# 4. Séparation multilabel 80/20 par patient
+# 4. Multilabel-stratified 80/20 split by patient
 # --------------------------------------------------
 
 splitter = MultilabelStratifiedShuffleSplit(
@@ -63,52 +63,52 @@ train_patients = set(patient_labels.index[train_idx])
 val_patients = set(patient_labels.index[val_idx])
 
 # --------------------------------------------------
-# 5. Affecter toutes les images de chaque patient
+# 5. Assign all images of each patient
 # --------------------------------------------------
 
 train_df = df[df["patient_id"].isin(train_patients)].copy()
 val_df = df[df["patient_id"].isin(val_patients)].copy()
 
 # --------------------------------------------------
-# 6. Vérification de l'absence de chevauchement
+# 6. Check that no patient overlaps
 # --------------------------------------------------
 
 overlap = train_patients & val_patients
 
 if overlap:
     raise RuntimeError(
-        f"Fuite de patients détectée : {sorted(overlap)}"
+        f"Patient leakage detected: {sorted(overlap)}"
     )
 
 assert len(train_df) + len(val_df) == len(df)
 
 # --------------------------------------------------
-# 7. Enregistrer les deux fichiers
+# 7. Save both files
 # --------------------------------------------------
 
 train_df.to_csv(TRAIN_PATH, index=False)
 val_df.to_csv(VAL_PATH, index=False)
 
 # --------------------------------------------------
-# 8. Résultats
+# 8. Results
 # --------------------------------------------------
 
-print("\n--- SEPARATION TERMINEE ---")
+print("\n--- SPLIT DONE ---")
 
-print("Patients Train :", len(train_patients))
-print("Patients Validation :", len(val_patients))
+print("Train patients:", len(train_patients))
+print("Validation patients:", len(val_patients))
 
-print("Images Train :", len(train_df))
-print("Images Validation :", len(val_df))
+print("Train images:", len(train_df))
+print("Validation images:", len(val_df))
 
-print("\nRépartition des classes - TRAIN :")
+print("\nClass distribution - TRAIN:")
 print(train_df["mayo_label"].value_counts().sort_index())
 
-print("\nRépartition des classes - VALIDATION :")
+print("\nClass distribution - VALIDATION:")
 print(val_df["mayo_label"].value_counts().sort_index())
 
-print("\nPatients communs :", len(overlap))
+print("\nShared patients:", len(overlap))
 
-print("\nFichiers créés :")
+print("\nFiles written:")
 print(TRAIN_PATH)
 print(VAL_PATH)

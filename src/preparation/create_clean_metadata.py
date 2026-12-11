@@ -6,7 +6,7 @@ PROJECT_DIR = Path(__file__).resolve().parents[2]
 
 PROCESSED_DIR = PROJECT_DIR / "data" / "processed"
 
-# Images dont les labels sont contradictoires
+# Images with contradictory labels
 duplicates = {
     (143, 6),
     (406, 45),
@@ -27,7 +27,7 @@ for split, input_path in files.items():
 
     df = pd.read_csv(input_path)
 
-    # Identifier les lignes correspondant aux images litigieuses
+    # Find the rows of the disputed images
     mask = df.apply(
         lambda row: (
             int(row["patient_id"]),
@@ -43,17 +43,17 @@ for split, input_path in files.items():
     clean_df.to_csv(output_path, index=False)
 
     print(f"\n--- {split.upper()} ---")
-    print("Images initiales :", len(df))
-    print("Lignes exclues :", len(removed))
-    print("Images conservées :", len(clean_df))
-    print("Fichier créé :", output_path.name)
+    print("Initial images:", len(df))
+    print("Rows removed:", len(removed))
+    print("Images kept:", len(clean_df))
+    print("File written:", output_path.name)
 
     if not removed.empty:
-        print("\nImages exclues :")
+        print("\nRemoved images:")
         print(
             removed[
                 ["patient_id", "image_number", "mayo_label"]
             ].to_string(index=False)
         )
 
-print("\nNETTOYAGE TERMINE")
+print("\nCLEANING DONE")

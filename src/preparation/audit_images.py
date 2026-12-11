@@ -79,6 +79,6 @@ with zipfile.ZipFile(ZIP_PATH, "r") as archive:
 OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 sheet.save(OUTPUT_PATH)
 
-print("Audit visuel terminé.")
-print("Images examinées :", 4 * images_per_class)
-print("Fichier :", OUTPUT_PATH)
+print("Visual audit done.")
+print("Images shown:", 4 * images_per_class)
+print("File:", OUTPUT_PATH)

@@ -22,25 +22,25 @@ for name, (original_file, clean_file) in splits.items():
 
     print(f"\n========== {name} ==========")
 
-    print("Images originales :", len(original))
-    print("Images nettoyées :", len(clean))
-    print("Lignes supprimées :", len(original) - len(clean))
+    print("Original images:", len(original))
+    print("Clean images:", len(clean))
+    print("Rows removed:", len(original) - len(clean))
 
-    print("\nRépartition originale :")
+    print("\nOriginal distribution:")
     print(original["mayo_label"].value_counts().sort_index())
 
-    print("\nRépartition nettoyée :")
+    print("\nClean distribution:")
     print(clean["mayo_label"].value_counts().sort_index())
 
-    print("\nPatients originaux :", original["patient_id"].nunique())
-    print("Patients nettoyés :", clean["patient_id"].nunique())
+    print("\nOriginal patients:", original["patient_id"].nunique())
+    print("Clean patients:", clean["patient_id"].nunique())
 
-    print("Doublons de clés patient/image dans le fichier nettoyé :",
+    print("Duplicate patient/image keys in the clean file:",
           clean.duplicated(["patient_id", "image_number"]).sum())
 
-    print("Labels manquants :", clean["mayo_label"].isna().sum())
+    print("Missing labels:", clean["mayo_label"].isna().sum())
 
-# Vérification de la séparation des patients
+# Check the patient split
 train = pd.read_csv(DATA_DIR / "train_metadata_clean.csv")
 validation = pd.read_csv(DATA_DIR / "validation_metadata_clean.csv")
 
@@ -49,10 +49,10 @@ val_patients = set(validation["patient_id"])
 
 overlap = train_patients.intersection(val_patients)
 
-print("\n========== SEPARATION DES PATIENTS ==========")
-print("Patients Train :", len(train_patients))
-print("Patients Validation :", len(val_patients))
-print("Patients communs :", len(overlap))
-print("Résultat :", "OK" if len(overlap) == 0 else "ERREUR")
+print("\n========== PATIENT SPLIT ==========")
+print("Train patients:", len(train_patients))
+print("Validation patients:", len(val_patients))
+print("Shared patients:", len(overlap))
+print("Result:", "OK" if len(overlap) == 0 else "ERROR")
 
-print("\nVERIFICATION TERMINEE")
+print("\nCHECK DONE")

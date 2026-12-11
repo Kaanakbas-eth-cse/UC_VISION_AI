@@ -1,23 +1,23 @@
-# Environnement Python
+# Python environment
 .venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Données brutes LIMUC (lourdes + licence propre) : ne jamais versionner
+# Raw LIMUC data (large, own licence): never version
 data/raw/
 
-# Poids des modèles (trop lourds pour GitHub : > 100 Mo pour ConvNeXt)
+# Model weights (too large for GitHub: > 100 MB for ConvNeXt)
 *.pth
 *.pt
 
-# Zip généré pour Kaggle (se refait à partir de src/ + data/processed/)
+# ZIP generated for Kaggle (rebuilt from src/ + data/processed/)
 kaggle_upload/
 
-# Sorties de tests rapides
+# Smoke-test outputs
 results/smoke_*
 
-# Divers
+# Misc
 .DS_Store
 Thumbs.db
 desktop.ini

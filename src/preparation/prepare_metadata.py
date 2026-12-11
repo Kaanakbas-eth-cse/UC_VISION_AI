@@ -3,7 +3,7 @@ import zipfile
 import re
 import csv
 
-# Chemins du projet
+# Project paths
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 
 ZIP_PATH = (
@@ -19,7 +19,7 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 OUTPUT_CSV = OUTPUT_DIR / "limuc_metadata.csv"
 
-# Lecture des métadonnées
+# Read the metadata from the ZIP listing
 records = []
 
 pattern = re.compile(
@@ -64,13 +64,13 @@ with zipfile.ZipFile(ZIP_PATH, "r") as archive:
             "mayo_label": mayo_label
         })
 
-# Vérification
+# Sanity check
 if len(records) != 9590:
     raise ValueError(
-        f"Nombre inattendu d'images : {len(records)}"
+        f"Unexpected number of images: {len(records)}"
     )
 
-# Création du CSV
+# Write the CSV
 with open(
     OUTPUT_CSV,
     "w",
@@ -91,9 +91,9 @@ with open(
     writer.writeheader()
     writer.writerows(records)
 
-print("Métadonnées créées avec succès !")
-print("Nombre d'images :", len(records))
-print("Nombre de patients :", len(
+print("Metadata written.")
+print("Images:", len(records))
+print("Patients:", len(
     set(row["patient_id"] for row in records)
 ))
-print("Fichier :", OUTPUT_CSV)
+print("File:", OUTPUT_CSV)

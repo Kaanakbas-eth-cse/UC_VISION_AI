@@ -15,8 +15,8 @@ from sklearn.metrics import (
     confusion_matrix
 )
 
-from data_loaders_aug import train_loader, val_loader
-from model_finetune import create_finetune_model
+from data_loaders import train_loader, val_loader
+from model_efficientnet import create_efficientnet_model
 
 
 # ==========================================
@@ -25,16 +25,15 @@ from model_finetune import create_finetune_model
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 
-MODEL_DIR = PROJECT_DIR / "anciens_essais" / "models"
-RESULTS_DIR = PROJECT_DIR / "anciens_essais" / "results"
+MODEL_DIR = PROJECT_DIR / "legacy_experiments" / "models"
+RESULTS_DIR = PROJECT_DIR / "legacy_experiments" / "results"
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-# Fichiers propres à l'expérience 3
-BEST_MODEL_PATH = MODEL_DIR / "aug_best_model.pth"
-CHECKPOINT_PATH = MODEL_DIR / "aug_checkpoint.pth"
-HISTORY_PATH = RESULTS_DIR / "aug_history.csv"
+BEST_MODEL_PATH = MODEL_DIR / "efficientnet_best_model.pth"
+CHECKPOINT_PATH = MODEL_DIR / "efficientnet_checkpoint.pth"
+HISTORY_PATH = RESULTS_DIR / "efficientnet_history.csv"
 
 DEVICE = torch.device("cpu")
 
@@ -57,15 +56,14 @@ torch.manual_seed(SEED)
 # 2. CREATION DU MODELE
 # ==========================================
 
-print("\nChargement de DenseNet121 Fine-tuning + Augmentation...")
+print("\nChargement de EfficientNet-B0 Fine-tuning...")
 
-model = create_finetune_model(num_classes=4)
+model = create_efficientnet_model(num_classes=4)
 model = model.to(DEVICE)
 
 optimizer = torch.optim.Adam([
     {
-        "params": list(model.features.denseblock4.parameters())
-                  + list(model.features.norm5.parameters()),
+        "params": model.features[-1].parameters(),
         "lr": BACKBONE_LR
     },
     {
@@ -104,10 +102,7 @@ class_weights = torch.tensor(
     device=DEVICE
 )
 
-criterion_train = nn.CrossEntropyLoss(
-    weight=class_weights
-)
-
+criterion_train = nn.CrossEntropyLoss(weight=class_weights)
 criterion_val = nn.CrossEntropyLoss()
 
 print("\nPondération des classes :")
@@ -138,7 +133,7 @@ start_epoch = 0
 
 if CHECKPOINT_PATH.exists():
 
-    print("\nCheckpoint Expérience 3 détecté.")
+    print("\nCheckpoint EfficientNet détecté.")
 
     checkpoint = torch.load(
         CHECKPOINT_PATH,
@@ -168,19 +163,19 @@ if CHECKPOINT_PATH.exists():
 
 else:
 
-    print("\nNouvel entraînement Expérience 3.")
+    print("\nNouvel entraînement EfficientNet.")
 
 
 print("\n===================================")
-print("UC-VISION AI - EXPERIENCE 3")
-print("DENSENET121 + FINE-TUNING + AUGMENTATION")
+print("UC-VISION AI - EXPERIENCE 4")
+print("EFFICIENTNET-B0 FINE-TUNING")
 print("===================================")
 
 print("Device :", DEVICE)
 print("Images Train :", len(train_loader.dataset))
 print("Images Validation :", len(val_loader.dataset))
 print("Nombre maximal d'époques :", NUM_EPOCHS)
-print("Learning rate DenseNet :", BACKBONE_LR)
+print("Learning rate Backbone :", BACKBONE_LR)
 print("Learning rate Classifier :", CLASSIFIER_LR)
 
 
@@ -334,7 +329,7 @@ for epoch in range(start_epoch, NUM_EPOCHS):
 
         save_checkpoint(best_model, BEST_MODEL_PATH)
 
-        print("Meilleur modèle Expérience 3 sauvegardé !")
+        print("Meilleur modèle EfficientNet sauvegardé !")
 
     else:
 
@@ -380,7 +375,7 @@ checkpoint["training_complete"] = True
 save_checkpoint(checkpoint, CHECKPOINT_PATH)
 
 print("\n===================================")
-print("EXPERIENCE 3 TERMINEE")
+print("EXPERIENCE 4 TERMINEE")
 print("===================================")
 
 print("Meilleur Macro-F1 :", round(best_f1, 4))

@@ -25,7 +25,7 @@ def main():
         ignore_index=True
     )
 
-    print("========== AUDIT DES PATIENTS ==========")
+    print("========== PATIENT AUDIT ==========")
 
     for patient_id in PATIENTS_TO_CHECK:
 
@@ -36,32 +36,32 @@ def main():
         print(f"\n\n========== PATIENT {patient_id} ==========")
 
         if patient_data.empty:
-            print("Patient introuvable.")
+            print("Patient not found.")
             continue
 
-        print("Split :", patient_data["split"].unique().tolist())
-        print("Nombre total d'images :", len(patient_data))
+        print("Split:", patient_data["split"].unique().tolist())
+        print("Total images:", len(patient_data))
 
-        print("\nRépartition des labels :")
+        print("\nLabel distribution:")
 
         counts = patient_data["mayo_label"].value_counts().sort_index()
 
         for label, count in counts.items():
-            print(f"Mayo {label} : {count} images")
+            print(f"Mayo {label}: {count} images")
 
-        print("\nListe des images :")
+        print("\nImages:")
 
         patient_data = patient_data.sort_values("image_path")
 
         for _, row in patient_data.iterrows():
 
             print(
-                f"Image : {row['image_path']} "
-                f"| Mayo : {row['mayo_label']} "
-                f"| Split : {row['split']}"
+                f"Image: {row['image_path']} "
+                f"| Mayo: {row['mayo_label']} "
+                f"| Split: {row['split']}"
             )
 
-    print("\n\n========== FIN DE L'AUDIT ==========")
+    print("\n\n========== END OF AUDIT ==========")
 
 
 if __name__ == "__main__":

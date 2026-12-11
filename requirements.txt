@@ -1,10 +1,11 @@
-# Versions exactes utilisées pour les résultats du projet (Python 3.11.9, Windows, CPU).
-# Sur Kaggle / Colab, torch et torchvision sont déjà installés (versions proches) : rien à faire.
+# Exact versions used for the reported results (Python 3.11.9, Windows, CPU).
+# On Kaggle / Colab, torch and torchvision are preinstalled (close versions): nothing to do.
 torch==2.15.0
 torchvision==0.29.2
 numpy==2.4.6
 pandas==3.1.1
 scikit-learn==1.9.1
 pillow==13.0.0
-iterative-stratification==0.1.9   # découpage train/validation par patient (src/preparation/split_patients.py)
-streamlit==1.67.0                  # application web (app/app.py)
+iterative-stratification==0.1.9   # patient-level train/validation split (src/preparation/split_patients.py)
+streamlit==1.67.0                  # web interface (app/app.py)
+altair==6.3.0                       # probability charts in the web interface

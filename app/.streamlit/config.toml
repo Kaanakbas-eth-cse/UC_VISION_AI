@@ -1,0 +1,61 @@
+# Clinical, low-chroma theme: neutral surfaces, one teal accent.
+# Light and dark variants keep the appearance toggle available.
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+baseFontSize = 15
+baseRadius = "6px"
+buttonRadius = "6px"
+showWidgetBorder = true
+showSidebarBorder = true
+headingFontSizes = ["30px", "22px", "18px", "16px", "14px", "13px"]
+headingFontWeights = [600, 600, 600, 500, 500, 500]
+metricValueFontSize = "1.9rem"
+metricValueFontWeight = 600
+linkUnderline = false
+
+[theme.light]
+primaryColor = "#0F6E6A"
+linkColor = "#0F6E6A"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F6F8"
+textColor = "#14181F"
+borderColor = "#E2E5EA"
+grayColor = "#6B7280"
+greenColor = "#2F7D4F"
+yellowColor = "#B7791F"
+orangeColor = "#C2541B"
+redColor = "#B42318"
+dataframeHeaderBackgroundColor = "#F5F6F8"
+dataframeBorderColor = "#E2E5EA"
+
+[theme.dark]
+primaryColor = "#3AA89F"
+linkColor = "#5EC4BC"
+backgroundColor = "#0E1116"
+secondaryBackgroundColor = "#171B22"
+textColor = "#E6E9EE"
+borderColor = "#2A303A"
+grayColor = "#9AA3AF"
+greenColor = "#5FB37E"
+yellowColor = "#E0A84A"
+orangeColor = "#E8834E"
+redColor = "#F0705F"
+dataframeHeaderBackgroundColor = "#171B22"
+dataframeBorderColor = "#2A303A"
+
+[theme.light.sidebar]
+backgroundColor = "#F5F6F8"
+secondaryBackgroundColor = "#ECEEF2"
+textColor = "#14181F"
+borderColor = "#E2E5EA"
+
+[theme.dark.sidebar]
+backgroundColor = "#0A0C10"
+secondaryBackgroundColor = "#171B22"
+textColor = "#E6E9EE"
+borderColor = "#2A303A"

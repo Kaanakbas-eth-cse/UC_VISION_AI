@@ -29,12 +29,12 @@ CSV_FILES = [
 
 
 # ==========================================
-# AUDIT DU DATASET
+# DATASET AUDIT
 # ==========================================
 
 def main():
 
-    # Charger les métadonnées Train et Validation
+    # Load the train and validation metadata
     metadata = pd.concat(
         [pd.read_csv(path) for path in CSV_FILES],
         ignore_index=True
@@ -49,10 +49,10 @@ def main():
     hashes = {}
     duplicates = []
 
-    print("========== AUDIT DU DATASET ==========")
-    print("Nombre d'images dans les CSV :", len(metadata))
+    print("========== DATASET AUDIT ==========")
+    print("Images listed in the CSVs:", len(metadata))
 
-    # Vérifier les colonnes nécessaires
+    # Check the required columns
     required_columns = [
         "image_path",
         "patient_id",
@@ -62,10 +62,10 @@ def main():
     for column in required_columns:
         if column not in metadata.columns:
             raise ValueError(
-                f"Colonne manquante dans les CSV : {column}"
+                f"Missing column in the CSVs: {column}"
             )
 
-    # Ouvrir le ZIP
+    # Open the ZIP
     with zipfile.ZipFile(ZIP_PATH, "r") as archive:
 
         for index, row in metadata.iterrows():
@@ -76,15 +76,15 @@ def main():
 
             try:
 
-                # Lire les octets de l'image
+                # Read the image bytes
                 image_bytes = archive.read(image_path)
 
-                # Calculer l'empreinte de l'image
+                # Hash the image
                 image_hash = hashlib.md5(
                     image_bytes
                 ).hexdigest()
 
-                # Rechercher les doublons exacts
+                # Look for exact duplicates
                 if image_hash in hashes:
 
                     original = hashes[image_hash]
@@ -106,7 +106,7 @@ def main():
                         "patient_id": patient_id
                     }
 
-                # Vérifier l'intégrité de l'image
+                # Check that the image decodes
                 with Image.open(
                     BytesIO(image_bytes)
                 ) as image:
@@ -128,69 +128,69 @@ def main():
                     "error": str(error)
                 })
 
-            # Afficher la progression
+            # Show progress
             if (index + 1) % 1000 == 0:
                 print(
-                    f"Images vérifiées : "
+                    f"Images checked: "
                     f"{index + 1}/{len(metadata)}"
                 )
 
     # ==========================================
-    # AFFICHAGE DES RESULTATS
+    # RESULTS
     # ==========================================
 
-    print("\n========== RESULTATS ==========")
+    print("\n========== RESULTS ==========")
 
     print("\n1. DIMENSIONS")
 
     for size, count in dimensions.most_common():
-        print(f"{size} : {count} images")
+        print(f"{size}: {count} images")
 
     print("\n2. FORMATS")
 
     for image_format, count in formats.most_common():
-        print(f"{image_format} : {count} images")
+        print(f"{image_format}: {count} images")
 
-    print("\n3. DIMENSIONS PAR CLASSE")
+    print("\n3. DIMENSIONS PER CLASS")
 
     for label in sorted(classes_dimensions):
 
         print(f"\nMayo {label}")
 
         for size, count in classes_dimensions[label].most_common():
-            print(f"{size} : {count} images")
+            print(f"{size}: {count} images")
 
-    print("\n4. IMAGES ENDOMMAGEES")
+    print("\n4. CORRUPTED IMAGES")
 
-    print("Nombre :", len(corrupted))
+    print("Count:", len(corrupted))
 
     for item in corrupted[:10]:
         print(item["image_path"])
-        print("Erreur :", item["error"])
+        print("Error:", item["error"])
 
-    print("\n5. DOUBLONS EXACTS")
+    print("\n5. EXACT DUPLICATES")
 
-    print("Nombre de répétitions :", len(duplicates))
+    print("Duplicates:", len(duplicates))
 
     for number, item in enumerate(duplicates, start=1):
 
-        print(f"\n--- DOUBLON {number} ---")
+        print(f"\n--- DUPLICATE {number} ---")
 
-        print("Image originale :", item["original_path"])
-        print("Label original :", item["original_label"])
-        print("Patient original :", item["original_patient"])
+        print("Original image:", item["original_path"])
+        print("Original label:", item["original_label"])
+        print("Original patient:", item["original_patient"])
 
-        print("Image dupliquée :", item["duplicate_path"])
-        print("Label dupliqué :", item["duplicate_label"])
-        print("Patient dupliqué :", item["duplicate_patient"])
+        print("Duplicate image:", item["duplicate_path"])
+        print("Duplicate label:", item["duplicate_label"])
+        print("Duplicate patient:", item["duplicate_patient"])
 
         if item["original_label"] != item["duplicate_label"]:
-            print("ATTENTION : LABELS DIFFERENTS")
+            print("WARNING: DIFFERENT LABELS")
 
         if item["original_patient"] != item["duplicate_patient"]:
-            print("ATTENTION : PATIENTS DIFFERENTS")
+            print("WARNING: DIFFERENT PATIENTS")
 
-    print("\n========== FIN DE L'AUDIT ==========")
+    print("\n========== END OF AUDIT ==========")
 
 
 if __name__ == "__main__":

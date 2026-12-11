@@ -15,8 +15,8 @@ from sklearn.metrics import (
     confusion_matrix
 )
 
-from data_loaders import train_loader, val_loader
-from model import create_model
+from data_loaders_aug import train_loader, val_loader
+from model_finetune import create_finetune_model
 
 
 # ==========================================
@@ -25,15 +25,16 @@ from model import create_model
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 
-MODEL_DIR = PROJECT_DIR / "anciens_essais" / "models"
-RESULTS_DIR = PROJECT_DIR / "anciens_essais" / "results"
+MODEL_DIR = PROJECT_DIR / "legacy_experiments" / "models"
+RESULTS_DIR = PROJECT_DIR / "legacy_experiments" / "results"
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-BEST_MODEL_PATH = MODEL_DIR / "best_model.pth"
-CHECKPOINT_PATH = MODEL_DIR / "latest_checkpoint.pth"
-HISTORY_PATH = RESULTS_DIR / "training_history.csv"
+# Fichiers propres à l'expérience 3
+BEST_MODEL_PATH = MODEL_DIR / "aug_best_model.pth"
+CHECKPOINT_PATH = MODEL_DIR / "aug_checkpoint.pth"
+HISTORY_PATH = RESULTS_DIR / "aug_history.csv"
 
 DEVICE = torch.device("cpu")
 
@@ -41,7 +42,9 @@ torch.set_num_threads(2)
 
 NUM_EPOCHS = 15
 PATIENCE = 4
-LEARNING_RATE = 0.001
+
+BACKBONE_LR = 0.00001
+CLASSIFIER_LR = 0.0001
 
 SEED = 42
 
@@ -54,15 +57,22 @@ torch.manual_seed(SEED)
 # 2. CREATION DU MODELE
 # ==========================================
 
-print("\nChargement de DenseNet121...")
+print("\nChargement de DenseNet121 Fine-tuning + Augmentation...")
 
-model = create_model(num_classes=4)
+model = create_finetune_model(num_classes=4)
 model = model.to(DEVICE)
 
-optimizer = torch.optim.Adam(
-    model.classifier.parameters(),
-    lr=LEARNING_RATE
-)
+optimizer = torch.optim.Adam([
+    {
+        "params": list(model.features.denseblock4.parameters())
+                  + list(model.features.norm5.parameters()),
+        "lr": BACKBONE_LR
+    },
+    {
+        "params": model.classifier.parameters(),
+        "lr": CLASSIFIER_LR
+    }
+])
 
 scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
     optimizer,
@@ -128,13 +138,18 @@ start_epoch = 0
 
 if CHECKPOINT_PATH.exists():
 
-    print("\nCheckpoint existant détecté.")
-    print("Chargement du dernier entraînement...")
+    print("\nCheckpoint Expérience 3 détecté.")
 
     checkpoint = torch.load(
         CHECKPOINT_PATH,
         map_location=DEVICE
     )
+
+    if checkpoint.get("training_complete", False):
+        raise SystemExit(
+            "Cette expérience est déjà terminée. "
+            "Les fichiers existants sont conservés."
+        )
 
     model.load_state_dict(checkpoint["model_state_dict"])
     optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
@@ -153,16 +168,20 @@ if CHECKPOINT_PATH.exists():
 
 else:
 
-    print("\nNouvel entraînement.")
+    print("\nNouvel entraînement Expérience 3.")
+
 
 print("\n===================================")
-print("UC-VISION AI - ENTRAINEMENT")
+print("UC-VISION AI - EXPERIENCE 3")
+print("DENSENET121 + FINE-TUNING + AUGMENTATION")
 print("===================================")
 
 print("Device :", DEVICE)
 print("Images Train :", len(train_loader.dataset))
 print("Images Validation :", len(val_loader.dataset))
 print("Nombre maximal d'époques :", NUM_EPOCHS)
+print("Learning rate DenseNet :", BACKBONE_LR)
+print("Learning rate Classifier :", CLASSIFIER_LR)
 
 
 # ==========================================
@@ -177,7 +196,8 @@ for epoch in range(start_epoch, NUM_EPOCHS):
 
     model.train()
 
-    # Garder les couches pré-entraînées en mode évaluation
+    # Conserver les statistiques BatchNorm pré-entraînées.
+    # Les gradients du dernier bloc restent actifs.
     model.features.eval()
 
     train_loss = 0.0
@@ -229,6 +249,9 @@ for epoch in range(start_epoch, NUM_EPOCHS):
             all_labels.extend(labels.cpu().numpy())
 
     val_loss /= len(val_loader.dataset)
+
+
+    # ----- METRIQUES -----
 
     accuracy = accuracy_score(
         all_labels,
@@ -311,7 +334,7 @@ for epoch in range(start_epoch, NUM_EPOCHS):
 
         save_checkpoint(best_model, BEST_MODEL_PATH)
 
-        print("Meilleur modèle sauvegardé !")
+        print("Meilleur modèle Expérience 3 sauvegardé !")
 
     else:
 
@@ -330,7 +353,8 @@ for epoch in range(start_epoch, NUM_EPOCHS):
         "history": history,
         "python_rng_state": random.getstate(),
         "numpy_rng_state": np.random.get_state(),
-        "torch_rng_state": torch.get_rng_state()
+        "torch_rng_state": torch.get_rng_state(),
+        "training_complete": False
     }
 
     save_checkpoint(checkpoint, CHECKPOINT_PATH)
@@ -352,8 +376,11 @@ for epoch in range(start_epoch, NUM_EPOCHS):
 # 7. FIN
 # ==========================================
 
+checkpoint["training_complete"] = True
+save_checkpoint(checkpoint, CHECKPOINT_PATH)
+
 print("\n===================================")
-print("ENTRAINEMENT TERMINE")
+print("EXPERIENCE 3 TERMINEE")
 print("===================================")
 
 print("Meilleur Macro-F1 :", round(best_f1, 4))

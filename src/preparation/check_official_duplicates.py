@@ -13,7 +13,7 @@ ZIP_PATH = (
     / "patient_based_classified_images.zip"
 )
 
-# Images présentant des labels contradictoires
+# Images with contradictory labels
 TARGET_IMAGES = {
     (143, 6),
     (406, 45),
@@ -26,11 +26,11 @@ TARGET_IMAGES = {
 }
 
 if not ZIP_PATH.exists():
-    print("ERREUR : archive ZIP introuvable.")
+    print("ERROR: ZIP archive not found.")
     print(ZIP_PATH)
     raise SystemExit
 
-print("Archive trouvée :", ZIP_PATH.name)
+print("Archive found:", ZIP_PATH.name)
 
 with zipfile.ZipFile(ZIP_PATH, "r") as archive:
 
@@ -61,17 +61,17 @@ with zipfile.ZipFile(ZIP_PATH, "r") as archive:
             mayo_label = (
                 mayo_match.group(1)
                 if mayo_match
-                else "Non identifiable"
+                else "Unknown"
             )
 
             matching_files.append(
                 (patient_id, image_number, mayo_label, filename)
             )
 
-    print("\n--- RESULTATS ---")
+    print("\n--- RESULTS ---")
 
     if not matching_files:
-        print("Aucune des images recherchées n'a été trouvée.")
+        print("None of the requested images was found.")
 
     else:
         for patient_id, image_number, mayo_label, filename in sorted(matching_files):
@@ -82,7 +82,7 @@ with zipfile.ZipFile(ZIP_PATH, "r") as archive:
             )
             print("  ", filename)
 
-    print("\n--- BILAN PAR IMAGE ---")
+    print("\n--- SUMMARY PER IMAGE ---")
 
     for patient_id, image_number in sorted(TARGET_IMAGES):
 
@@ -94,7 +94,7 @@ with zipfile.ZipFile(ZIP_PATH, "r") as archive:
         labels = sorted(set(item[2] for item in results))
 
         print(
-            f"Patient {patient_id}, image {image_number} : "
-            f"{len(results)} fichier(s), "
-            f"label(s) trouvé(s) : {labels if labels else 'aucun'}"
+            f"Patient {patient_id}, image {image_number}: "
+            f"{len(results)} file(s), "
+            f"label(s) found: {labels if labels else 'none'}"
         )

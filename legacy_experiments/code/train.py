@@ -16,7 +16,7 @@ from sklearn.metrics import (
 )
 
 from data_loaders import train_loader, val_loader
-from model_efficientnet import create_efficientnet_model
+from model import create_model
 
 
 # ==========================================
@@ -25,15 +25,15 @@ from model_efficientnet import create_efficientnet_model
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 
-MODEL_DIR = PROJECT_DIR / "anciens_essais" / "models"
-RESULTS_DIR = PROJECT_DIR / "anciens_essais" / "results"
+MODEL_DIR = PROJECT_DIR / "legacy_experiments" / "models"
+RESULTS_DIR = PROJECT_DIR / "legacy_experiments" / "results"
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-BEST_MODEL_PATH = MODEL_DIR / "efficientnet_best_model.pth"
-CHECKPOINT_PATH = MODEL_DIR / "efficientnet_checkpoint.pth"
-HISTORY_PATH = RESULTS_DIR / "efficientnet_history.csv"
+BEST_MODEL_PATH = MODEL_DIR / "best_model.pth"
+CHECKPOINT_PATH = MODEL_DIR / "latest_checkpoint.pth"
+HISTORY_PATH = RESULTS_DIR / "training_history.csv"
 
 DEVICE = torch.device("cpu")
 
@@ -41,9 +41,7 @@ torch.set_num_threads(2)
 
 NUM_EPOCHS = 15
 PATIENCE = 4
-
-BACKBONE_LR = 0.00001
-CLASSIFIER_LR = 0.0001
+LEARNING_RATE = 0.001
 
 SEED = 42
 
@@ -56,21 +54,15 @@ torch.manual_seed(SEED)
 # 2. CREATION DU MODELE
 # ==========================================
 
-print("\nChargement de EfficientNet-B0 Fine-tuning...")
+print("\nChargement de DenseNet121...")
 
-model = create_efficientnet_model(num_classes=4)
+model = create_model(num_classes=4)
 model = model.to(DEVICE)
 
-optimizer = torch.optim.Adam([
-    {
-        "params": model.features[-1].parameters(),
-        "lr": BACKBONE_LR
-    },
-    {
-        "params": model.classifier.parameters(),
-        "lr": CLASSIFIER_LR
-    }
-])
+optimizer = torch.optim.Adam(
+    model.classifier.parameters(),
+    lr=LEARNING_RATE
+)
 
 scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
     optimizer,
@@ -102,7 +94,10 @@ class_weights = torch.tensor(
     device=DEVICE
 )
 
-criterion_train = nn.CrossEntropyLoss(weight=class_weights)
+criterion_train = nn.CrossEntropyLoss(
+    weight=class_weights
+)
+
 criterion_val = nn.CrossEntropyLoss()
 
 print("\nPondération des classes :")
@@ -133,18 +128,13 @@ start_epoch = 0
 
 if CHECKPOINT_PATH.exists():
 
-    print("\nCheckpoint EfficientNet détecté.")
+    print("\nCheckpoint existant détecté.")
+    print("Chargement du dernier entraînement...")
 
     checkpoint = torch.load(
         CHECKPOINT_PATH,
         map_location=DEVICE
     )
-
-    if checkpoint.get("training_complete", False):
-        raise SystemExit(
-            "Cette expérience est déjà terminée. "
-            "Les fichiers existants sont conservés."
-        )
 
     model.load_state_dict(checkpoint["model_state_dict"])
     optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
@@ -163,20 +153,16 @@ if CHECKPOINT_PATH.exists():
 
 else:
 
-    print("\nNouvel entraînement EfficientNet.")
-
+    print("\nNouvel entraînement.")
 
 print("\n===================================")
-print("UC-VISION AI - EXPERIENCE 4")
-print("EFFICIENTNET-B0 FINE-TUNING")
+print("UC-VISION AI - ENTRAINEMENT")
 print("===================================")
 
 print("Device :", DEVICE)
 print("Images Train :", len(train_loader.dataset))
 print("Images Validation :", len(val_loader.dataset))
 print("Nombre maximal d'époques :", NUM_EPOCHS)
-print("Learning rate Backbone :", BACKBONE_LR)
-print("Learning rate Classifier :", CLASSIFIER_LR)
 
 
 # ==========================================
@@ -191,8 +177,7 @@ for epoch in range(start_epoch, NUM_EPOCHS):
 
     model.train()
 
-    # Conserver les statistiques BatchNorm pré-entraînées.
-    # Les gradients du dernier bloc restent actifs.
+    # Garder les couches pré-entraînées en mode évaluation
     model.features.eval()
 
     train_loss = 0.0
@@ -244,9 +229,6 @@ for epoch in range(start_epoch, NUM_EPOCHS):
             all_labels.extend(labels.cpu().numpy())
 
     val_loss /= len(val_loader.dataset)
-
-
-    # ----- METRIQUES -----
 
     accuracy = accuracy_score(
         all_labels,
@@ -329,7 +311,7 @@ for epoch in range(start_epoch, NUM_EPOCHS):
 
         save_checkpoint(best_model, BEST_MODEL_PATH)
 
-        print("Meilleur modèle EfficientNet sauvegardé !")
+        print("Meilleur modèle sauvegardé !")
 
     else:
 
@@ -348,8 +330,7 @@ for epoch in range(start_epoch, NUM_EPOCHS):
         "history": history,
         "python_rng_state": random.getstate(),
         "numpy_rng_state": np.random.get_state(),
-        "torch_rng_state": torch.get_rng_state(),
-        "training_complete": False
+        "torch_rng_state": torch.get_rng_state()
     }
 
     save_checkpoint(checkpoint, CHECKPOINT_PATH)
@@ -371,11 +352,8 @@ for epoch in range(start_epoch, NUM_EPOCHS):
 # 7. FIN
 # ==========================================
 
-checkpoint["training_complete"] = True
-save_checkpoint(checkpoint, CHECKPOINT_PATH)
-
 print("\n===================================")
-print("EXPERIENCE 4 TERMINEE")
+print("ENTRAINEMENT TERMINE")
 print("===================================")
 
 print("Meilleur Macro-F1 :", round(best_f1, 4))

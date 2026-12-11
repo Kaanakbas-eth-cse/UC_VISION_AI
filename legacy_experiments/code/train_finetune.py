@@ -15,7 +15,7 @@ from sklearn.metrics import (
     confusion_matrix
 )
 
-from data_loaders_clean import train_loader, val_loader
+from data_loaders import train_loader, val_loader
 from model_finetune import create_finetune_model
 
 
@@ -25,15 +25,16 @@ from model_finetune import create_finetune_model
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 
-MODEL_DIR = PROJECT_DIR / "anciens_essais" / "models"
-RESULTS_DIR = PROJECT_DIR / "anciens_essais" / "results"
+MODEL_DIR = PROJECT_DIR / "legacy_experiments" / "models"
+RESULTS_DIR = PROJECT_DIR / "legacy_experiments" / "results"
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-BEST_MODEL_PATH = MODEL_DIR / "clean_best_model.pth"
-CHECKPOINT_PATH = MODEL_DIR / "clean_checkpoint.pth"
-HISTORY_PATH = RESULTS_DIR / "clean_history.csv"
+# Fichiers propres à l'expérience 2
+BEST_MODEL_PATH = MODEL_DIR / "finetune_best_model.pth"
+CHECKPOINT_PATH = MODEL_DIR / "finetune_checkpoint.pth"
+HISTORY_PATH = RESULTS_DIR / "finetune_history.csv"
 
 DEVICE = torch.device("cpu")
 
@@ -46,9 +47,6 @@ BACKBONE_LR = 0.00001
 CLASSIFIER_LR = 0.0001
 
 SEED = 42
-
-torch.backends.cudnn.deterministic = True
-torch.backends.cudnn.benchmark = False
 
 random.seed(SEED)
 np.random.seed(SEED)
@@ -64,6 +62,7 @@ print("\nChargement de DenseNet121 Fine-tuning...")
 model = create_finetune_model(num_classes=4)
 model = model.to(DEVICE)
 
+# Deux groupes de paramètres avec deux learning rates
 optimizer = torch.optim.Adam([
     {
         "params": list(model.features.denseblock4.parameters())
@@ -130,18 +129,53 @@ def save_checkpoint(data, path):
 
 
 # ==========================================
-# 5. INITIALISATION
+# 5. INITIALISATION ET REPRISE
 # ==========================================
 
 best_f1 = -1.0
 epochs_without_improvement = 0
 history = []
+start_epoch = 0
 
-print("\nNouvel entraînement sur le dataset nettoyé.")
+if CHECKPOINT_PATH.exists():
+
+    print("\nCheckpoint Fine-tuning détecté.")
+
+    checkpoint = torch.load(
+        CHECKPOINT_PATH,
+        map_location=DEVICE
+    )
+
+    # Ne pas reprendre un entraînement déjà terminé
+    if checkpoint.get("training_complete", False):
+        raise SystemExit(
+            "Cette expérience est déjà terminée. "
+            "Les fichiers existants sont conservés."
+        )
+
+    model.load_state_dict(checkpoint["model_state_dict"])
+    optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+    scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
+
+    best_f1 = checkpoint["best_f1"]
+    epochs_without_improvement = checkpoint["epochs_without_improvement"]
+    history = checkpoint["history"]
+    start_epoch = checkpoint["epoch"]
+
+    random.setstate(checkpoint["python_rng_state"])
+    np.random.set_state(checkpoint["numpy_rng_state"])
+    torch.set_rng_state(checkpoint["torch_rng_state"])
+
+    print("Reprise à l'époque :", start_epoch + 1)
+
+else:
+
+    print("\nNouvel entraînement Fine-tuning.")
+
 
 print("\n===================================")
-print("UC-VISION AI - EXPERIENCE 5")
-print("DENSENET121 FINE-TUNING CLEAN")
+print("UC-VISION AI - EXPERIENCE 2")
+print("DENSENET121 FINE-TUNING")
 print("===================================")
 
 print("Device :", DEVICE)
@@ -156,13 +190,16 @@ print("Learning rate Classifier :", CLASSIFIER_LR)
 # 6. BOUCLE D'ENTRAINEMENT
 # ==========================================
 
-for epoch in range(NUM_EPOCHS):
+for epoch in range(start_epoch, NUM_EPOCHS):
 
     epoch_start = time.perf_counter()
 
     # ----- TRAIN -----
 
     model.train()
+
+    # Conserver les statistiques BatchNorm pré-entraînées.
+    # Les gradients du dernier bloc restent actifs.
     model.features.eval()
 
     train_loss = 0.0
@@ -299,7 +336,7 @@ for epoch in range(NUM_EPOCHS):
 
         save_checkpoint(best_model, BEST_MODEL_PATH)
 
-        print("Meilleur modèle Clean sauvegardé !")
+        print("Meilleur modèle Fine-tuning sauvegardé !")
 
     else:
 
@@ -341,11 +378,13 @@ for epoch in range(NUM_EPOCHS):
 # 7. FIN
 # ==========================================
 
+# Marquer l'expérience comme terminée pour éviter
+# une reprise accidentelle lors d'une nouvelle exécution.
 checkpoint["training_complete"] = True
 save_checkpoint(checkpoint, CHECKPOINT_PATH)
 
 print("\n===================================")
-print("EXPERIENCE 5 TERMINEE")
+print("EXPERIENCE 2 TERMINEE")
 print("===================================")
 
 print("Meilleur Macro-F1 :", round(best_f1, 4))

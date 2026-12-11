@@ -1,145 +1,150 @@
-# UC-Vision AI : score de Mayo endoscopique (LIMUC)
+# UC-Vision: Mayo endoscopic score estimation (LIMUC)
 
-Classification automatique du **score de Mayo endoscopique (0 à 3)** sur des images de coloscopie de rectocolite hémorragique, avec le dataset LIMUC.
+Automatic grading of the **Mayo endoscopic subscore (0–3)** from colonoscopy images of patients with ulcerative colitis, trained on the public LIMUC dataset. The repository contains the training and evaluation code, the experiment history, and a local web interface that returns the score together with an activation map.
 
-## Meilleur résultat (test set officiel : 1686 images, 86 patients jamais vus)
+## Results
 
-| Modèle | Macro-F1 | Balanced acc. | Accuracy | QWK |
+Official LIMUC test set: 1,686 images from 86 patients not seen during training or validation.
+
+| Model | Macro-F1 | Balanced acc. | Accuracy | QWK |
 |---|---|---|---|---|
-| Anciens essais (DenseNet121, dernier bloc dégelé) | ~0.67 *(validation)* | ~0.67 | ~0.74 | ~0.80 |
-| DenseNet121 ordinal, 1 modèle, seuils | 0.746 | 0.751 | 0.793 | 0.870 |
-| Ensemble de 3 DenseNet ordinaux, seuils | 0.748 | 0.759 | 0.797 | 0.877 |
-| ConvNeXt-Tiny régularisé (GPU), argmax | 0.732 | 0.732 | 0.795 | 0.869 |
-| Ensemble 3 ConvNeXt régularisés (graines 42/1/2), seuils | 0.744 | 0.760 | 0.790 | 0.873 |
-| Ensemble 3 ConvNeXt régularisés + DenseNet graine 2, seuils | 0.753 | 0.768 | 0.799 | 0.877 |
-| Ensemble ConvNeXt régularisé + DenseNet graine 2, argmax *(choisi sur le test, optimiste)* | 0.7645 | 0.758 | 0.813 | 0.879 |
-| **Ensemble 3 DenseNet + 3 ConvNeXt régularisés, seuils** | **0.761** | **0.774** | **0.805** | **0.880** |
+| Early baseline (DenseNet121, last block unfrozen) | ~0.67 *(validation)* | ~0.67 | ~0.74 | ~0.80 |
+| Ordinal DenseNet121, single model, thresholds | 0.746 | 0.751 | 0.793 | 0.870 |
+| Ensemble of 3 ordinal DenseNet121, thresholds | 0.748 | 0.759 | 0.797 | 0.877 |
+| Regularised ConvNeXt-Tiny, argmax | 0.732 | 0.732 | 0.795 | 0.869 |
+| Ensemble of 3 regularised ConvNeXt-Tiny (seeds 42/1/2), thresholds | 0.744 | 0.760 | 0.790 | 0.873 |
+| 3 ConvNeXt-Tiny + DenseNet121 (seed 2), thresholds | 0.753 | 0.768 | 0.799 | 0.877 |
+| ConvNeXt-Tiny + DenseNet121 (seed 2), argmax *(selected on test, optimistic)* | 0.7645 | 0.758 | 0.813 | 0.879 |
+| **3 DenseNet121 + 3 ConvNeXt-Tiny, thresholds** | **0.761** | **0.774** | **0.805** | **0.880** |
 
-Le résultat de référence est la dernière ligne : **tous** les modèles entraînés, et la règle des seuils fixée à l'avance (réglés sur la validation). Rien n'y a été choisi en regardant le test. La ligne 0.7645 est plus haute, mais le couple et la règle argmax ont été choisis après avoir vu le test : ce score est optimiste.
+The reference result is the last row: it uses **every** trained model and a decision rule fixed in advance, with thresholds tuned on the validation set. Nothing in it was chosen by looking at the test set. The 0.7645 row is higher, but that model pair and the argmax rule were picked after seeing test results, so that score is optimistic.
 
-L'historique complet, les leçons et les prochaines étapes sont dans [JOURNAL_PROJET.md](JOURNAL_PROJET.md).
-
-Les seuils de décision sont réglés sur la **validation**, puis appliqués tels quels sur le test.
+The full history of experiments, lessons learned and next steps is in [PROJECT_LOG.md](PROJECT_LOG.md).
 
 ## Installation
+
+Python 3.11.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\pip.exe install -r requirements.txt
 ```
 
-## Données
+## Data
 
-Le dataset **LIMUC** (*Labeled Images for Ulcerative Colitis*, 11 276 images, 564 patients, licence CC BY 4.0) n'est **pas inclus** dans ce dépôt. Il se télécharge sur Zenodo : <https://doi.org/10.5281/zenodo.5827695>.
+The **LIMUC** dataset (*Labeled Images for Ulcerative Colitis*: 11,276 images, 564 patients, CC BY 4.0 licence) is **not included** in this repository. Download it from Zenodo: <https://doi.org/10.5281/zenodo.5827695>.
 
-Place les fichiers ainsi (le code lit le ZIP d'entraînement sans le décompresser) :
+Place the files as follows. The training code reads the training ZIP directly, without extracting it.
 
 ```
 data/raw/LIMUC/
-├── train_and_validation_sets.zip     (1.6 Go, tel quel)
-└── test_set/                         (test_set.zip décompressé : dossiers "Mayo 0" ... "Mayo 3")
+├── train_and_validation_sets.zip     (1.6 GB, as downloaded)
+└── test_set/                         (extracted test_set.zip: folders "Mayo 0" ... "Mayo 3")
 ```
 
-Les CSV de `data/processed/` (chemins des images, patient, score Mayo et découpage train/validation par patient) sont déjà dans le dépôt : pas besoin de relancer `src/preparation/`.
+The CSV files in `data/processed/` (image paths, patient IDs, Mayo scores and the patient-level train/validation split) are already in the repository, so `src/preparation/` does not need to be run again.
 
-**À citer si tu utilises ce travail :**
+**Please cite:**
 - Polat G. et al., *Improving the Computer-Aided Estimation of Ulcerative Colitis Severity According to Mayo Endoscopic Score by Using Regression-Based Deep Learning*, Inflammatory Bowel Diseases 29(9), 2023. doi:10.1093/ibd/izac226
-- Polat G. et al., *Class Distance Weighted Cross-Entropy Loss for Ulcerative Colitis Severity Estimation*, MIUA 2022. doi:10.1007/978-3-031-12053-4_12 (la perte CDW-CE utilisée ici)
+- Polat G. et al., *Class Distance Weighted Cross-Entropy Loss for Ulcerative Colitis Severity Estimation*, MIUA 2022. doi:10.1007/978-3-031-12053-4_12 (the CDW-CE loss used here)
 
-## Organisation du dossier
+## Repository layout
 
 ```
 UC_Vision_AI/
-├── README.md               <- ce fichier
-├── GUIDE_GPU.md            <- comment entraîner sur GPU (Colab / Kaggle) et quoi essayer
-├── JOURNAL_PROJET.md       <- historique des essais, résultats, leçons, prochaines étapes
-├── requirements.txt        <- versions exactes des bibliothèques
+├── README.md
+├── GUIDE_GPU.md            training on a GPU (Kaggle / Colab) and what to try next
+├── PROJECT_LOG.md          experiment history, results, lessons, next steps
+├── requirements.txt        pinned library versions
 ├── app/
-│   └── app.py                  application web : dépôt d'images -> score de Mayo + carte de chaleur
+│   ├── app.py              web interface: image upload -> Mayo score + activation map
+│   └── .streamlit/         interface theme
 ├── notebooks/
-│   └── kaggle_train.ipynb      notebook prêt à importer dans Kaggle (GPU)
+│   └── kaggle_train.ipynb  ready-to-import Kaggle notebook (GPU training)
 │
-├── src/                    <- CODE DU MEILLEUR MODELE
-│   ├── dataset.py              lecture des images directement dans le ZIP LIMUC
-│   ├── train_ordinal.py        entraînement (perte ordinale, EMA, seuils...)
-│   ├── evaluate_ordinal.py     évaluation finale sur le test set (1 modèle ou ensemble)
-│   ├── gradcam.py              prédiction d'une image + carte de chaleur Grad-CAM
-│   └── preparation/            préparation et audit des données (déjà exécutés)
-│       ├── prepare_metadata.py        1. liste les images du ZIP -> limuc_metadata.csv
-│       ├── split_patients.py          2. découpage train/validation PAR PATIENT
-│       ├── create_clean_metadata.py   3. retire les images problématiques -> *_clean.csv
-│       ├── verify_clean_metadata.py   4. vérifie : aucun patient commun train/val
-│       └── audit_*.py, check_official_duplicates.py   contrôles de qualité
+├── src/
+│   ├── dataset.py              reads images directly from the LIMUC ZIP
+│   ├── train_ordinal.py        training (ordinal loss, EMA, thresholds, ...)
+│   ├── evaluate_ordinal.py     final test-set evaluation (single model or ensemble)
+│   ├── gradcam.py              single-image prediction + Grad-CAM activation map
+│   └── preparation/            data preparation and audits (already run)
+│       ├── prepare_metadata.py        1. lists the images in the ZIP -> limuc_metadata.csv
+│       ├── split_patients.py          2. train/validation split BY PATIENT
+│       ├── create_clean_metadata.py   3. removes problematic images -> *_clean.csv
+│       ├── verify_clean_metadata.py   4. checks that no patient is shared by train and val
+│       └── audit_*.py, check_official_duplicates.py   quality checks
 │
-├── models/                 <- MODELES (.pth, NON versionnés : trop lourds pour GitHub)
-│   ├── ordinal_best_model.pth          DenseNet graine 42
-│   ├── ordinal_seed1_best_model.pth    DenseNet graine 1
-│   ├── ordinal_seed2_best_model.pth    DenseNet graine 2
-│   └── convnext_reg*_best_model.pth    ConvNeXt régularisé (entraînés sur Kaggle)
+├── models/                 checkpoints (.pth, not versioned: too large for GitHub)
+│   ├── ordinal_best_model.pth          DenseNet121, seed 42
+│   ├── ordinal_seed1_best_model.pth    DenseNet121, seed 1
+│   ├── ordinal_seed2_best_model.pth    DenseNet121, seed 2
+│   └── convnext_reg*_best_model.pth    regularised ConvNeXt-Tiny (trained on Kaggle)
 │
-├── results/                <- RESULTATS DU MEILLEUR MODELE
-│   ├── ordinal*_history.csv            courbes d'entraînement (1 ligne par époque)
-│   ├── train_seed*.log                 logs complets des entraînements
-│   ├── test_metrics_*.csv              scores finaux sur le test set
-│   └── test_predictions_*.csv          prédiction pour chaque image du test
+├── results/
+│   ├── *_history.csv                   training curves (one row per epoch)
+│   ├── *.log                           full training and evaluation logs
+│   ├── test_metrics_*.csv              final test-set scores
+│   └── test_predictions_*.csv          per-image test predictions
 │
-├── anciens_essais/         <- expériences 1 à 5 (code, modèles, résultats), voir son README
+├── legacy_experiments/     experiments 1 to 5 (code and results), see its README
 ├── data/
-│   ├── raw/LIMUC/          images LIMUC (NON versionnées, voir « Données »)
-│   └── processed/          CSV de métadonnées (chemin image, patient, score Mayo)
-└── kaggle_upload/          code_et_csv.zip pour Kaggle (généré, non versionné)
+│   ├── raw/LIMUC/          LIMUC images (not versioned, see "Data")
+│   └── processed/          metadata CSVs (image path, patient, Mayo score)
+└── kaggle_upload/          code_et_csv.zip for Kaggle (generated, not versioned)
 ```
 
-## Commandes
+## Commands
 
-Toutes les commandes se lancent depuis le dossier `src/`.
+Run from the `src/` folder.
 
 ```powershell
 cd src
-..\.venv\Scripts\python.exe train_ordinal.py --smoke                 # vérification rapide (~1 min)
-..\.venv\Scripts\python.exe train_ordinal.py                         # entraînement complet (~32 min/époque sur CPU)
-..\.venv\Scripts\python.exe train_ordinal.py --seed 1 --epochs 12    # autre modèle pour l'ensemble
-..\.venv\Scripts\python.exe evaluate_ordinal.py                      # test du modèle principal
+..\.venv\Scripts\python.exe train_ordinal.py --smoke                 # quick check (~1 min)
+..\.venv\Scripts\python.exe train_ordinal.py                         # full training (~32 min/epoch on CPU)
+..\.venv\Scripts\python.exe train_ordinal.py --seed 1 --epochs 12    # another ensemble member
+..\.venv\Scripts\python.exe evaluate_ordinal.py                      # evaluate the main model
 ..\.venv\Scripts\python.exe evaluate_ordinal.py ordinal_best_model.pth ordinal_seed1_best_model.pth ordinal_seed2_best_model.pth
 ```
 
-## Application web (score de Mayo + carte de chaleur)
+GPU training of the ConvNeXt models is described in [GUIDE_GPU.md](GUIDE_GPU.md).
+
+## Web interface
 
 ```powershell
 .venv\Scripts\streamlit.exe run app/app.py
 ```
 
-L'application s'ouvre dans le navigateur (http://localhost:8501), en local : les images ne quittent pas l'ordinateur.
+The interface opens at http://localhost:8501 and runs entirely on the local machine; images are not uploaded anywhere.
 
-- **Dépôt d'images :** une ou plusieurs images d'endoscopie (BMP, PNG, JPG, TIFF).
-- **Résultats par image :**
-  - le **score de Mayo** (décision par seuils ordinaux) ;
-  - une **estimation continue** de 0 à 3, `E[y] = Σ k·p_k`, utile entre deux grades ;
-  - les probabilités des 4 classes.
-- **Carte de chaleur (Grad-CAM) :** le rouge marque les zones qui ont fait **monter** le score.
-  - Le gradient est calculé sur `E[y]`, puis la moyenne est faite sur les modèles de l'ensemble.
-  - L'intensité suit aussi la sévérité estimée : une muqueuse jugée saine reste presque sans rouge.
-  - Les caches noirs de l'endoscope sont exclus.
-  - Ce n'est pas une segmentation des lésions, mais ce qui a influencé la décision du modèle.
-- **Plusieurs images :** score maximal (l'atteinte la plus sévère), tableau des résultats et export CSV.
-- **Deux modes :** l'ensemble des 6 modèles, environ 10 s par image sur CPU, ou 1 DenseNet, plus rapide.
+- **Input:** one or more white-light colonoscopy images (BMP, PNG, JPEG, TIFF).
+- **Per image:**
+  - the **Mayo score**, decided with ordinal thresholds;
+  - a **continuous estimate** on the 0–3 scale, `E[y] = Σ k·p_k`, useful between two grades;
+  - the probability of each grade.
+- **Activation map (Grad-CAM):** red marks the regions that increased the predicted score.
+  - Gradients are taken with respect to `E[y]` and averaged over the ensemble.
+  - Intensity also scales with the estimated severity, so normal mucosa stays almost uncoloured.
+  - The black frame and masks of the endoscope video are excluded.
+  - The map shows what influenced the model; it is not a lesion segmentation.
+- **Several images:** highest score across the examination, results table and CSV export.
+- **Two modes:** the 6-model ensemble (about 10 s per image on a CPU) or a single DenseNet121 (faster).
 
-En ligne de commande : `cd src`, puis `..\.venv\Scripts\python.exe gradcam.py image.bmp`. Cette commande écrit `image_gradcam.png`.
+From the command line: `cd src`, then `..\.venv\Scripts\python.exe gradcam.py image.bmp` writes `image_gradcam.png`.
 
-⚠️ C'est un prototype de recherche, pas un dispositif médical. Les modèles ont été entraînés sur un seul centre (LIMUC).
+**This is a research prototype, not a medical device.** The models were trained on single-centre data (LIMUC) and may perform worse on images from other endoscopes.
 
-## Ce qui a amélioré le modèle (de 0.67 à 0.75)
+## What improved the model (from 0.67 to 0.76 macro-F1)
 
-1. **Perte ordinale (CE + CDW-CE)** : une erreur de 0 → 3 est pénalisée bien plus qu'une erreur de 0 → 1.
-2. **Fine-tuning de tout le réseau**, BatchNorm compris.
-3. **Images non déformées** : 288×240 au lieu de 224×224.
-4. **Augmentations** : retournements, rotations, recadrage, couleurs.
-5. **EMA des poids** : la validation est plus stable.
-6. **Seuils ordinaux** réglés en validation : environ +2 points de macro-F1.
-7. **Ensemble de 3 graines** : résultat plus stable.
+1. **Ordinal loss (CE + CDW-CE):** predicting 3 for a true 0 costs far more than predicting 1.
+2. **Fine-tuning the whole network**, BatchNorm included.
+3. **Undistorted images:** 288×240 (CPU) or 352×288 (GPU) instead of a 224×224 squash.
+4. **Augmentation:** flips, rotations, random crops, colour jitter.
+5. **EMA of the weights:** more stable validation.
+6. **Ordinal decision thresholds** tuned on validation: about +2 macro-F1 points.
+7. **Ensembles mixing architectures** (DenseNet121 + ConvNeXt-Tiny): the largest single gain after the loss.
 
-**Erreurs restantes :** elles sont presque toutes entre grades voisins (0↔1 et 2↔3). C'est aussi là que les experts eux-mêmes sont souvent en désaccord.
+**Remaining errors** are almost all between adjacent grades (0↔1 and 2↔3), which is also where expert annotators most often disagree.
 
-## Remerciements
+## Acknowledgements
 
-Projet réalisé avec l'assistance de **Claude** (Anthropic), utilisé pour l'écriture et la révision d'une partie du code (entraînement, évaluation, notebook Kaggle) et de la documentation. Les choix d'expériences, les entraînements et l'analyse des résultats ont été menés par l'auteur.
+This project was developed with the assistance of **Claude** (Anthropic), used to write and review part of the code (training, evaluation, Kaggle notebook, web interface) and the documentation. Experiment design, training runs and the analysis of results were carried out by the author.

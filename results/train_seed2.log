@@ -143,4 +143,4 @@ Epoch 12/12  loss 1.0153  acc 0.7832  bal_acc 0.6987  F1 0.7129  QWK 0.8644  F1(
  [  0   4  49  96]]
 
 Meilleur Macro-F1 (argmax) : 0.722
-Modèle : C:\Users\kaan7\OneDrive\Desktop\AI RCH\UC_Vision_AI\models\ordinal_seed2_best_model.pth
+Modèle : .\models\ordinal_seed2_best_model.pth

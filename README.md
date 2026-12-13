@@ -1,6 +1,17 @@
 # UC-Vision: Mayo endoscopic score estimation (LIMUC)
 
-Automatic grading of the **Mayo endoscopic subscore (0–3)** from colonoscopy images of patients with ulcerative colitis, trained on the public LIMUC dataset. The repository contains the training and evaluation code, the experiment history, and a local web interface that returns the score together with an activation map.
+![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C)
+![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+Automatic grading of the **Mayo endoscopic subscore (0–3)** from colonoscopy images of patients with ulcerative colitis, trained on the public LIMUC dataset. The repository contains the training and evaluation code, the experiment history, and a web interface that returns the score together with an activation map.
+
+![One test image per Mayo grade (top) and the activation map of the ensemble (bottom)](docs/images/gradcam_examples.png)
+
+*Images from the official LIMUC test set, one per grade, all graded correctly by the ensemble. Red marks the regions that pushed the predicted severity up (Grad-CAM). Figure built with `scripts/make_showcase.py`.*
+
+**Key result:** quadratic weighted kappa **0.880** and macro-F1 **0.761** on 1,686 test images from 86 unseen patients, with an ensemble of three DenseNet121 and three ConvNeXt-Tiny models trained with an ordinal loss.
 
 ## Results
 
@@ -45,6 +56,7 @@ data/raw/LIMUC/
 The CSV files in `data/processed/` (image paths, patient IDs, Mayo scores and the patient-level train/validation split) are already in the repository, so `src/preparation/` does not need to be run again.
 
 **Please cite:**
+- Polat G., Kani H. T., Ergenc I., Ozen Alahdab Y., Temizel A., Atug O., *Labeled Images for Ulcerative Colitis (LIMUC) Dataset*, Zenodo, 2022. doi:10.5281/zenodo.5827695
 - Polat G. et al., *Improving the Computer-Aided Estimation of Ulcerative Colitis Severity According to Mayo Endoscopic Score by Using Regression-Based Deep Learning*, Inflammatory Bowel Diseases 29(9), 2023. doi:10.1093/ibd/izac226
 - Polat G. et al., *Class Distance Weighted Cross-Entropy Loss for Ulcerative Colitis Severity Estimation*, MIUA 2022. doi:10.1007/978-3-031-12053-4_12 (the CDW-CE loss used here)
 
@@ -62,7 +74,9 @@ UC_Vision_AI/
 │   ├── requirements.txt    dependencies of the hosted app (CPU-only PyTorch)
 │   └── .streamlit/         interface theme and upload limits
 ├── scripts/
-│   └── upload_weights.py   uploads the checkpoints to a private Hugging Face repository
+│   ├── upload_weights.py   uploads the checkpoints to a private Hugging Face repository
+│   └── make_showcase.py    builds the figures in docs/images/
+├── docs/images/            README figure and a portrait card for presentations
 ├── notebooks/
 │   └── kaggle_train.ipynb  ready-to-import Kaggle notebook (GPU training)
 │
@@ -150,6 +164,12 @@ From the command line: `cd src`, then `..\.venv\Scripts\python.exe gradcam.py im
 7. **Ensembles mixing architectures** (DenseNet121 + ConvNeXt-Tiny): the largest single gain after the loss.
 
 **Remaining errors** are almost all between adjacent grades (0↔1 and 2↔3), which is also where expert annotators most often disagree.
+
+## Licence
+
+- **Code:** MIT, see [LICENSE](LICENSE).
+- **LIMUC images** (in `docs/images/` and `results/audit_train_samples.png`) and the metadata derived from them: CC BY 4.0, from the LIMUC dataset cited above.
+- **Trained weights** are not distributed in this repository.
 
 ## Acknowledgements
 

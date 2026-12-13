@@ -141,7 +141,7 @@ Everything done, learned and decided in the project: results, technical choices,
    - Not yet deployed: needs the author's Hugging Face and Streamlit accounts.
 2c. Done (2026-12-13): **repository prepared for public release**.
    - Local Windows paths removed from the logs; MIT `LICENSE` for the code; LIMUC dataset citation and a licence section in the README.
-   - `scripts/make_showcase.py` builds `docs/images/gradcam_examples.png` (README) and `docs/images/social_card.png` (1080×1350, for LinkedIn) from four correctly graded test images.
+   - `scripts/make_showcase.py` builds `docs/images/gradcam_examples.png` (README) from four correctly graded test images, and `docs/images/social_card.png` (1080×1350, for LinkedIn): confusion matrix and key figures only, because LinkedIn flags endoscopy photos as sensitive content.
    - History checked: no secrets or large files. The commit author e-mail becomes visible once the repository is public.
 3. Done (2026-12-11): **lighter Kaggle Output**. The last notebook cell now uses `mv` and deletes `UC_Vision_AI/`, so each file appears once.
 4. **Add `--split val` to `evaluate_ordinal.py`** to choose the ensemble on validation, then run a single final test evaluation.

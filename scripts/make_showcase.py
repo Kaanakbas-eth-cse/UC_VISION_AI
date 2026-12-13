@@ -6,7 +6,9 @@ Build the showcase figures used in the README and for sharing the project.
 Needs the LIMUC test set in data/raw/LIMUC/test_set/ and the checkpoints in models/.
 Writes:
     docs/images/gradcam_examples.png   one image per Mayo grade, original vs. activation map
-    docs/images/social_card.png        1080x1350 portrait card (LinkedIn / slides)
+    docs/images/social_card.png        1080x1350 portrait card for LinkedIn / slides
+                                       (charts only: no endoscopy photo, which social
+                                       networks flag as sensitive content)
 
 The four images come from the official LIMUC test set (CC BY 4.0) and were
 graded correctly by the ensemble.
@@ -50,7 +52,7 @@ def run():
         print(f"{name}: true Mayo {grade}, predicted Mayo {r['mayo']} (E = {r['expected']:.2f})")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     readme_figure(rows)
-    social_card(rows)
+    social_card()
 
 
 def readme_figure(rows):
@@ -73,34 +75,66 @@ def readme_figure(rows):
     plt.close(fig)
 
 
-def social_card(rows):
-    fig = plt.figure(figsize=(10.8, 13.5), dpi=100, facecolor=BG)
-    fig.text(0.06, 0.955, "UC-VISION", fontsize=15, color=ACCENT, fontweight="bold", va="top")
-    fig.text(0.06, 0.925, "Grading ulcerative colitis\nfrom endoscopy images",
-             fontsize=34, fontweight="bold", va="top", linespacing=1.1)
-    fig.text(0.06, 0.815, "Mayo endoscopic score (0–3) with deep learning, and a map of the "
-             "regions that drive each prediction.", fontsize=14.5, color=MUTED, va="top", wrap=True)
+def social_card():
+    """Text-and-chart card without endoscopy photos (social networks flag them as sensitive)."""
+    import numpy as np
+    import pandas as pd
+    from matplotlib.colors import LinearSegmentedColormap
 
-    # 2 x 2 grid of activation maps
-    left, top, w, h, gx, gy = 0.06, 0.775, 0.43, 0.27, 0.02, 0.045
-    for i, (grade, _, overlay, r) in enumerate(rows):
-        x = left + (i % 2) * (w + gx)
-        y = top - (i // 2 + 1) * h - (i // 2) * gy
-        ax = fig.add_axes([x, y, w, h])
-        ax.imshow(overlay)
-        ax.axis("off")
-        fig.text(x, y - 0.008, f"Mayo {grade} · {GRADE_NAMES[grade]}", fontsize=14,
-                 fontweight="bold", va="top")
+    preds = pd.read_csv(ROOT / "results" / "test_predictions_ensemble.csv")
+    cm = np.zeros((4, 4), dtype=int)
+    for t, p in zip(preds["true"], preds["pred_thresholds"]):
+        cm[t, p] += 1
+    share = cm / cm.sum(axis=1, keepdims=True)
+    teal = LinearSegmentedColormap.from_list("teal", ["#F1F7F6", "#A8D5CF", "#3AA89F", "#0F6E6A", "#08413F"])
+
+    fig = plt.figure(figsize=(10.8, 13.5), dpi=100, facecolor=BG)
+    fig.text(0.07, 0.955, "UC-VISION", fontsize=15, color=ACCENT, fontweight="bold", va="top")
+    fig.text(0.07, 0.925, "Grading ulcerative colitis\nfrom endoscopy images",
+             fontsize=34, fontweight="bold", va="top", linespacing=1.1)
+    fig.text(0.07, 0.815, "Deep learning predicts the Mayo endoscopic score (0–3), the\n"
+             "scale used to rate how active the disease is.",
+             fontsize=15, color=MUTED, va="top", linespacing=1.35)
+
+    # Confusion matrix, as a share of each true grade
+    ax = fig.add_axes([0.20, 0.375, 0.62, 0.34])
+    ax.imshow(share, cmap=teal, vmin=0, vmax=1)
+    for i in range(4):
+        for j in range(4):
+            v = share[i, j]
+            ax.text(j, i - 0.08, f"{v:.0%}", ha="center", va="center", fontsize=19,
+                    fontweight="bold", color="white" if v > 0.5 else INK)
+            ax.text(j, i + 0.24, f"{cm[i, j]:,}", ha="center", va="center", fontsize=10.5,
+                    color="#E6F2F0" if v > 0.5 else MUTED)
+    ax.set_xticks(range(4), [f"Mayo {k}" for k in range(4)], fontsize=12.5, color=INK)
+    ax.set_yticks(range(4), [f"Mayo {k}" for k in range(4)], fontsize=12.5, color=INK)
+    ax.xaxis.tick_top()
+    ax.tick_params(length=0, pad=8)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    ax.set_xticks(np.arange(-0.5, 4), minor=True)
+    ax.set_yticks(np.arange(-0.5, 4), minor=True)
+    ax.grid(which="minor", color=BG, linewidth=3)
+    ax.tick_params(which="minor", length=0)
+    fig.text(0.51, 0.752, "Predicted grade", ha="center", fontsize=13, color=MUTED)
+    fig.text(0.185, 0.545, "True grade", rotation=90, va="center", fontsize=13, color=MUTED)
+    fig.text(0.07, 0.345, "Test set: 1,686 images from 86 patients never seen in training. Errors stay\n"
+             "between neighbouring grades: no Mayo 0 image was ever called Mayo 3.",
+             fontsize=13, color=MUTED, va="top", linespacing=1.4)
 
     # Key figures
-    stats = [("0.880", "quadratic weighted kappa"), ("0.761", "macro-F1"), ("1,686", "test images")]
+    fig.add_artist(plt.Line2D([0.07, 0.93], [0.265, 0.265], color="#D9DEE4", lw=1))
+    stats = [("0.880", "quadratic\nweighted kappa"), ("0.761", "macro-F1\n(from 0.67 at baseline)"),
+             ("6", "models in the\nensemble")]
     for i, (value, label) in enumerate(stats):
-        x = 0.06 + i * 0.30
-        fig.text(x, 0.115, value, fontsize=30, fontweight="bold", color=ACCENT, va="top")
-        fig.text(x, 0.065, label, fontsize=12.5, color=MUTED, va="top")
-    fig.add_artist(plt.Line2D([0.06, 0.94], [0.135, 0.135], color="#D9DEE4", lw=1))
-    fig.text(0.06, 0.025, "Public LIMUC dataset · ConvNeXt-Tiny + DenseNet121 ensemble · "
-             "Research prototype, not a medical device", fontsize=10.5, color=MUTED)
+        x = 0.07 + i * 0.30
+        fig.text(x, 0.235, value, fontsize=34, fontweight="bold", color=ACCENT, va="top")
+        fig.text(x, 0.18, label, fontsize=13, color=MUTED, va="top", linespacing=1.3)
+    fig.add_artist(plt.Line2D([0.07, 0.93], [0.095, 0.095], color="#D9DEE4", lw=1))
+    fig.text(0.07, 0.07, "Ordinal loss · DenseNet121 + ConvNeXt-Tiny · Grad-CAM maps · web app",
+             fontsize=12, color=INK, va="top")
+    fig.text(0.07, 0.035, "Public LIMUC dataset (CC BY 4.0) · Research prototype, not a medical device",
+             fontsize=11, color=MUTED, va="top")
     fig.savefig(OUT_DIR / "social_card.png", dpi=100, facecolor=BG)
     plt.close(fig)
 
